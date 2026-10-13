@@ -31,6 +31,7 @@
           <li><a href="#scholarships" class="nav-link" data-view="portal-view"><i class="fa-solid fa-graduation-cap"></i> Find Scholarships</a></li>
           <li><a href="#login" class="nav-link" data-view="login-view"><i class="fa-solid fa-lock"></i> Portal Entry</a></li>
           <li><a href="#audit" class="nav-link" data-view="audit-view"><i class="fa-solid fa-user-shield"></i> Security Audit</a></li>
+          <li><a href="#depmap" class="nav-link" data-view="depmap-view"><i class="fa-solid fa-diagram-project"></i> Dep. Map</a></li>
         </ul>
       </nav>
 
@@ -465,6 +466,304 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         PAGE 5: DEPENDENCY MAPPING & FAILURE ANALYSIS (Activity 4)
+         ========================================================================== -->
+    <section id="depmap-view" class="view-section">
+      <div class="section-header">
+        <div class="section-tag">Activity 4 — SSD Architecture Analysis</div>
+        <h2 class="section-title">Dependency Mapping &amp; Failure Analysis</h2>
+        <p>A comprehensive architectural dependency map, failure scenario analysis, and resilience strategy for ScholarAssist.</p>
+      </div>
+
+      <!-- COMPONENT LEGEND -->
+      <div class="depmap-components-grid">
+        <div class="depmap-comp-card" data-comp="C1">
+          <div class="depmap-comp-badge" style="background: rgba(6,182,212,0.15); color:#06b6d4;">C1</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-display"></i> Student Portal</div>
+            <div class="depmap-comp-role">Multi-page SPA UI Layer, Navigation Router, Role-based View Switcher</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C2">
+          <div class="depmap-comp-badge" style="background: rgba(245,158,11,0.15); color:#f59e0b;">C2</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-magnifying-glass"></i> Scholarship Search Module</div>
+            <div class="depmap-comp-role">Real-time scholarship search, keyword &amp; criteria filtering, card rendering</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C3">
+          <div class="depmap-comp-badge" style="background: rgba(239,68,68,0.15); color:#ef4444;">C3</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-lock"></i> Authentication &amp; RBAC Service</div>
+            <div class="depmap-comp-role">Login, password security, CNIC masking, 4-role access control enforcement</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C4">
+          <div class="depmap-comp-badge" style="background: rgba(59,130,246,0.15); color:#3b82f6;">C4</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-calculator"></i> Eligibility Engine</div>
+            <div class="depmap-comp-role">Rule-based CGPA, income, province &amp; discipline evaluation — ELIGIBLE / NOT ELIGIBLE</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C5">
+          <div class="depmap-comp-badge" style="background: rgba(16,185,129,0.15); color:#10b981;">C5</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-database"></i> Scholarship Database</div>
+            <div class="depmap-comp-role">Single source of truth for all scholarship records, criteria, deadlines &amp; documents</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C6">
+          <div class="depmap-comp-badge" style="background: rgba(168,85,247,0.15); color:#a855f7;">C6</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-scroll"></i> Audit Log &amp; Security Monitor</div>
+            <div class="depmap-comp-role">Append-only event log, STRIDE matrix display, non-repudiation &amp; accountability</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE DEPENDENCY GRAPH -->
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 0.5rem; display:flex; align-items:center; gap:0.5rem;">
+          <i class="fa-solid fa-diagram-project" style="color:var(--secondary);"></i> Dependency Graph
+          <span style="font-size:0.75rem; color:var(--text-dim); font-weight:400; margin-left:auto;">Arrow direction: dependent → dependency</span>
+        </h3>
+        <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:1.5rem;">Hover over nodes to highlight dependency paths. Arrows show which component relies on another.</p>
+        <div class="dep-graph-wrapper">
+          <svg id="dep-graph-svg" viewBox="0 0 860 420" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
+            <defs>
+              <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+              </marker>
+              <marker id="arrowhead-dim" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#334155" />
+              </marker>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- EDGES (arrows) - drawn before nodes so nodes appear on top -->
+            <!-- C1 → C2 -->
+            <line class="dep-edge" data-from="C1" data-to="C2" x1="215" y1="80" x2="310" y2="195" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C1 → C3 -->
+            <line class="dep-edge" data-from="C1" data-to="C3" x1="270" y1="80" x2="570" y2="60" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C2 → C5 -->
+            <line class="dep-edge" data-from="C2" data-to="C5" x1="330" y1="235" x2="330" y2="330" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C2 → C6 -->
+            <line class="dep-edge" data-from="C2" data-to="C6" x1="380" y1="220" x2="600" y2="330" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C3 → C6 -->
+            <line class="dep-edge" data-from="C3" data-to="C6" x1="640" y1="80" x2="660" y2="330" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C4 → C5 -->
+            <line class="dep-edge" data-from="C4" data-to="C5" x1="160" y1="330" x2="270" y2="360" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C4 → C6 -->
+            <line class="dep-edge" data-from="C4" data-to="C6" x1="200" y1="355" x2="595" y2="365" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+
+            <!-- NODES -->
+            <!-- C1: Student Portal - top center -->
+            <g class="dep-node" id="node-C1" data-comp="C1" transform="translate(150, 40)">
+              <rect rx="10" ry="10" width="140" height="48" fill="rgba(6,182,212,0.12)" stroke="#06b6d4" stroke-width="1.5"/>
+              <text x="70" y="18" text-anchor="middle" fill="#06b6d4" font-size="11" font-weight="700" font-family="Inter, sans-serif">C1</text>
+              <text x="70" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Student Portal</text>
+              <text x="70" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">UI / SPA Layer</text>
+            </g>
+
+            <!-- C2: Scholarship Search - middle left -->
+            <g class="dep-node" id="node-C2" data-comp="C2" transform="translate(248, 188)">
+              <rect rx="10" ry="10" width="160" height="48" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="80" y="18" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700" font-family="Inter, sans-serif">C2</text>
+              <text x="80" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Scholarship Search</text>
+              <text x="80" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Filter &amp; Card Renderer</text>
+            </g>
+
+            <!-- C3: Auth & RBAC - top right -->
+            <g class="dep-node" id="node-C3" data-comp="C3" transform="translate(560, 35)">
+              <rect rx="10" ry="10" width="160" height="48" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="1.5"/>
+              <text x="80" y="18" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700" font-family="Inter, sans-serif">C3</text>
+              <text x="80" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Auth &amp; RBAC Service</text>
+              <text x="80" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Login / Role Control</text>
+            </g>
+
+            <!-- C4: Eligibility Engine - bottom left -->
+            <g class="dep-node" id="node-C4" data-comp="C4" transform="translate(60, 330)">
+              <rect rx="10" ry="10" width="155" height="48" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+              <text x="77" y="18" text-anchor="middle" fill="#3b82f6" font-size="11" font-weight="700" font-family="Inter, sans-serif">C4</text>
+              <text x="77" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Eligibility Engine</text>
+              <text x="77" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Rule-Based Evaluator</text>
+            </g>
+
+            <!-- C5: Scholarship DB - bottom center -->
+            <g class="dep-node" id="node-C5" data-comp="C5" transform="translate(268, 335)">
+              <rect rx="10" ry="10" width="150" height="48" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+              <text x="75" y="18" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700" font-family="Inter, sans-serif">C5</text>
+              <text x="75" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Scholarship Database</text>
+              <text x="75" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Data Module (Leaf)</text>
+            </g>
+
+            <!-- C6: Audit Log - bottom right -->
+            <g class="dep-node" id="node-C6" data-comp="C6" transform="translate(590, 335)">
+              <rect rx="10" ry="10" width="165" height="48" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="1.5"/>
+              <text x="82" y="18" text-anchor="middle" fill="#a855f7" font-size="11" font-weight="700" font-family="Inter, sans-serif">C6</text>
+              <text x="82" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Audit Log Monitor</text>
+              <text x="82" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Security Monitor (Leaf)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- DEPENDENCY MATRIX -->
+      <div class="glass-card" style="margin-bottom: 2rem; overflow-x: auto;">
+        <h3 style="margin-bottom: 1rem; display:flex; align-items:center; gap:0.5rem;">
+          <i class="fa-solid fa-table-cells" style="color:var(--secondary);"></i> Dependency Matrix
+          <span style="font-size:0.75rem; font-weight:400; color:var(--text-dim); margin-left:auto;">1 = dependency exists &nbsp;|&nbsp; 0 = no dependency</span>
+        </h3>
+        <table class="dep-matrix-table">
+          <thead>
+            <tr>
+              <th class="dep-matrix-corner">Row → / Col ↓</th>
+              <th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="dep-matrix-label">C1 — Student Portal</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-one" title="C1 depends on C2">1</td>
+              <td class="dep-cell dep-one" title="C1 depends on C3">1</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C2 — Scholarship Search</td>
+              <td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-one" title="C2 depends on C5">1</td>
+              <td class="dep-cell dep-one" title="C2 depends on C6">1</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C3 — Auth &amp; RBAC</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-one" title="C3 depends on C6">1</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C4 — Eligibility Engine</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-one" title="C4 depends on C5">1</td>
+              <td class="dep-cell dep-one" title="C4 depends on C6">1</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C5 — Scholarship DB</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-zero">0</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C6 — Audit Log</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- FAILURE ANALYSIS CARDS -->
+      <h3 style="font-size:1.1rem; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+        <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i> Failure Scenario Analysis
+      </h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:2rem;">
+        <!-- Scenario 1 -->
+        <div class="glass-card failure-scenario-card" style="border-left:3px solid #10b981;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+            <div class="depmap-comp-badge" style="background:rgba(16,185,129,0.15); color:#10b981; flex-shrink:0;">C5</div>
+            <div>
+              <div style="font-weight:600; font-size:0.95rem;">Scholarship Database Fails</div>
+              <div style="font-size:0.75rem; color:var(--text-dim);">Critical data source outage</div>
+            </div>
+          </div>
+          <div class="failure-impact-list">
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C2 Search Module</strong> — No scholarship data to display. Listing becomes empty.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C4 Eligibility Engine</strong> — No rule sets available. Cannot compute ELIGIBLE/NOT ELIGIBLE.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#f59e0b;"></span>
+              <span><strong>C1 Student Portal</strong> — Indirectly degraded. Core portal view becomes non-functional.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#10b981;"></span>
+              <span><strong>C3 Auth &amp; C6 Audit</strong> — Fully operational. No dependency on C5.</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem; padding:0.75rem; background:rgba(16,185,129,0.08); border-radius:var(--radius-sm); font-size:0.8rem;">
+            <strong style="color:#10b981;"><i class="fa-solid fa-shield-check"></i> Strategy:</strong> Cache data in localStorage on load; show stale-data banner if primary source unavailable.
+          </div>
+        </div>
+
+        <!-- Scenario 2 -->
+        <div class="glass-card failure-scenario-card" style="border-left:3px solid #a855f7;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+            <div class="depmap-comp-badge" style="background:rgba(168,85,247,0.15); color:#a855f7; flex-shrink:0;">C6</div>
+            <div>
+              <div style="font-weight:600; font-size:0.95rem;">Audit Log Monitor Fails</div>
+              <div style="font-size:0.75rem; color:var(--text-dim);">Security accountability outage</div>
+            </div>
+          </div>
+          <div class="failure-impact-list">
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C3 Auth Service</strong> — Auth events silently dropped. No non-repudiation for login/logout.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C2 Search Module</strong> — Filter actions unlogged. Accountability for data access lost.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C4 Eligibility Engine</strong> — Evaluation results unaudited. Compliance broken.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#10b981;"></span>
+              <span><strong>C5 Database &amp; Core Functions</strong> — Fully operational. Scholarship browsing continues.</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem; padding:0.75rem; background:rgba(168,85,247,0.08); border-radius:var(--radius-sm); font-size:0.8rem;">
+            <strong style="color:#a855f7;"><i class="fa-solid fa-shield-check"></i> Strategy:</strong> Queue audit events in localStorage; replay to audit service once recovered. Alert admin immediately.
+          </div>
+        </div>
+      </div>
+
+      <!-- CRITICAL COMPONENT HIGHLIGHT -->
+      <div class="glass-card" style="border: 1px solid rgba(16,185,129,0.35); background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(6,182,212,0.06)); margin-bottom:2rem;">
+        <div style="display:flex; align-items:flex-start; gap:1.25rem;">
+          <div style="font-size:2.5rem; color:#10b981; padding-top:0.15rem;"><i class="fa-solid fa-crown"></i></div>
+          <div>
+            <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:#10b981; margin-bottom:0.25rem;">Most Critical Component</div>
+            <h3 style="font-size:1.15rem; margin-bottom:0.5rem;">C5 — Scholarship Database</h3>
+            <p style="font-size:0.875rem; color:var(--text-secondary);">C5 is the <strong>single source of truth</strong> for all scholarship data. While only 2 components directly depend on it (C2, C4), those 2 components deliver the <em>entire core value</em> of ScholarAssist. Without C5, the platform's primary purpose — connecting students with scholarships and evaluating their eligibility — becomes completely non-functional, making it the highest-risk failure point despite appearing to be a simple data file.</p>
+            <div style="display:flex; gap:1rem; margin-top:0.85rem; flex-wrap:wrap;">
+              <span style="background:rgba(245,158,11,0.12); color:#f59e0b; padding:0.25rem 0.75rem; border-radius:20px; font-size:0.78rem; border:1px solid rgba(245,158,11,0.3);"><i class="fa-solid fa-arrow-right"></i> 2 direct dependents</span>
+              <span style="background:rgba(6,182,212,0.12); color:#06b6d4; padding:0.25rem 0.75rem; border-radius:20px; font-size:0.78rem; border:1px solid rgba(6,182,212,0.3);"><i class="fa-solid fa-link-slash"></i> Leaf node — zero outgoing deps</span>
+              <span style="background:rgba(239,68,68,0.12); color:#ef4444; padding:0.25rem 0.75rem; border-radius:20px; font-size:0.78rem; border:1px solid rgba(239,68,68,0.3);"><i class="fa-solid fa-triangle-exclamation"></i> Core function risk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL REFLECTION -->
+      <div class="glass-card" style="background: linear-gradient(135deg, rgba(6,182,212,0.06), rgba(168,85,247,0.06));">
+        <h3 style="margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+          <i class="fa-solid fa-lightbulb" style="color:#f59e0b;"></i> Final Reflection
+        </h3>
+        <p style="font-size:0.9rem; line-height:1.7; color:var(--text-secondary);">
+          Dependency mapping has revealed that ScholarAssist's architecture is <strong>hub-and-spoke in nature</strong> — two foundational leaf nodes (C5: Scholarship Database and C6: Audit Log) underpin the majority of the system's functionality, creating concentrated points of failure risk. This analysis made clear that a failure in C5 would silently destroy the application's core value despite appearing to be a &ldquo;simple data file,&rdquo; reinforcing why <strong>data layer resilience</strong> (caching, fallback, monitoring) must be a first-class security and reliability concern. From a security perspective, the dependency on C6 for accountability across three components (C2, C3, C4) demonstrates that the audit log is a <strong>critical security control boundary</strong> whose availability directly determines the system's compliance posture and ability to detect and attribute malicious activity.
+        </p>
       </div>
     </section>
 

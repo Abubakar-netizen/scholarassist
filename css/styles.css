@@ -35,8 +35,10 @@
 
   /* Text Colors */
   --text-main: #f9fafb;
+  --text-secondary: #cbd5e1;
   --text-muted: #9ca3af;
   --text-dim: #6b7280;
+
 
   /* Typography */
   --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -986,3 +988,202 @@ a:hover { color: var(--primary); }
 .toast.success { border-left-color: var(--success); }
 .toast.danger { border-left-color: var(--danger); }
 .toast.warning { border-left-color: var(--warning); }
+
+/* ==========================================================================
+   DEPENDENCY MAP PAGE STYLES (Activity 4)
+   ========================================================================== */
+
+/* Component Grid */
+.depmap-components-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.depmap-comp-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+
+.depmap-comp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  border-color: rgba(255,255,255,0.18);
+}
+
+.depmap-comp-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+}
+
+.depmap-comp-info {
+  flex: 1;
+}
+
+.depmap-comp-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.depmap-comp-role {
+  font-size: 0.775rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* SVG Graph Wrapper */
+.dep-graph-wrapper {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  border: 1px solid var(--border-glass);
+  overflow: hidden;
+}
+
+.dep-node {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.dep-node rect {
+  transition: filter 0.2s, stroke-width 0.2s;
+}
+
+.dep-node:hover rect {
+  filter: drop-shadow(0 0 8px currentColor);
+  stroke-width: 2.5;
+}
+
+.dep-edge {
+  transition: opacity 0.25s, stroke-width 0.25s;
+}
+
+/* Dependency Matrix Table */
+.dep-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  min-width: 580px;
+}
+
+.dep-matrix-table thead tr th {
+  background: rgba(15, 23, 42, 0.8);
+  color: var(--secondary);
+  font-weight: 700;
+  padding: 0.6rem 0.85rem;
+  text-align: center;
+  border: 1px solid var(--border-glass);
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+}
+
+.dep-matrix-corner {
+  text-align: left !important;
+  color: var(--text-dim) !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+  min-width: 180px;
+}
+
+.dep-matrix-label {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border-glass);
+  font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap;
+  background: rgba(15,23,42,0.4);
+}
+
+.dep-cell {
+  text-align: center;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--border-glass);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1rem;
+  transition: background 0.2s;
+}
+
+.dep-cell.dep-diag {
+  background: rgba(255,255,255,0.03);
+  color: var(--text-dim);
+}
+
+.dep-cell.dep-one {
+  background: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+  cursor: help;
+}
+
+.dep-cell.dep-one:hover {
+  background: rgba(245, 158, 11, 0.22);
+}
+
+.dep-cell.dep-zero {
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.dep-matrix-table tbody tr:hover .dep-matrix-label {
+  color: var(--secondary);
+}
+
+/* Failure Scenario Cards */
+.failure-scenario-card {
+  padding: 1.25rem;
+}
+
+.failure-impact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.failure-impact-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.impact-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 0.35rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .depmap-components-grid {
+    grid-template-columns: 1fr;
+  }
+  #depmap-view > div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
