@@ -201,18 +201,19 @@
             <div class="form-group">
               <label class="form-label" for="login-email">Email Address / Student ID</label>
               <div class="form-input-wrap">
-                <input type="email" class="form-input" id="login-email" placeholder="Choose a demo account below" autocomplete="username" required>
+                <input type="email" class="form-input" id="login-email" placeholder="Choose a demo account below" autocomplete="username" maxlength="254" required>
               </div>
             </div>
 
             <div class="form-group">
               <label class="form-label" for="login-password">Password</label>
               <div class="form-input-wrap">
-                <input type="password" class="form-input" id="login-password" placeholder="Demo account password" autocomplete="current-password" required>
+                <input type="password" class="form-input" id="login-password" placeholder="Demo account password" autocomplete="current-password" maxlength="128" required aria-describedby="password-strength-feedback">
                 <button type="button" class="input-icon-btn" id="toggle-password-btn" title="Show/Hide Password">
                   <i class="fa-solid fa-eye"></i>
                 </button>
               </div>
+              <p id="password-strength-feedback" class="password-strength-feedback" aria-live="polite" hidden></p>
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%;">
@@ -294,7 +295,7 @@
           <div class="activity-form-grid">
             <div class="form-group">
               <label class="form-label" for="activity3-student-name">Applicant Name</label>
-              <input type="text" id="activity3-student-name" class="form-input" placeholder="Enter full name" required>
+              <input type="text" id="activity3-student-name" class="form-input" placeholder="Enter full name" minlength="2" maxlength="80" autocomplete="name" required>
             </div>
             <div class="form-group">
               <label class="form-label" for="activity3-scholarship">Scholarship</label>
@@ -312,12 +313,12 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="activity3-income">Monthly Household Income (PKR)</label>
-              <input type="number" id="activity3-income" class="form-input" min="0" step="500" placeholder="e.g. 45000" required>
+              <input type="number" id="activity3-income" class="form-input" min="0" max="5000000" step="1" placeholder="e.g. 45000" required>
             </div>
           </div>
           <div class="form-group">
             <label class="form-label" for="activity3-note">Additional Information</label>
-            <textarea id="activity3-note" class="form-input" rows="4" placeholder="Briefly explain your academic need or reason for applying..."></textarea>
+            <textarea id="activity3-note" class="form-input" rows="4" maxlength="500" placeholder="Briefly explain your academic need or reason for applying..."></textarea>
           </div>
           <div class="activity-form-actions">
             <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
@@ -337,10 +338,10 @@
           </div>
         </div>
 
-        <div class="activity-search-row">
+        <form id="activity3-tracker-form" class="activity-search-row" role="search">
           <div class="form-group">
             <label class="form-label" for="activity3-search">Search opportunity</label>
-            <input type="text" id="activity3-search" class="form-input" placeholder="Search by scholarship name...">
+            <input type="search" id="activity3-search" class="form-input" maxlength="80" aria-describedby="activity3-search-feedback" placeholder="Search by scholarship name...">
           </div>
           <div class="form-group">
             <label class="form-label" for="activity3-type-filter">Filter by award type</label>
@@ -353,7 +354,8 @@
               <option value="Regional Need-Based">Regional Need-Based</option>
             </select>
           </div>
-        </div>
+          <div id="activity3-search-feedback" class="module-feedback" aria-live="polite"></div>
+        </form>
 
         <div id="activity3-tracker-list" class="module-record-list"></div>
       </div>

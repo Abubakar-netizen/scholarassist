@@ -29,6 +29,13 @@ ScholarAssist is a security-oriented web application designed to connect Pakista
 - **Module 2 — Opportunity Tracker**: Students can search and filter available scholarship programs by keyword and award type using local sample data.
 - **Integrated Portal Design**: Both modules are accessible within the same ScholarAssist dashboard and use consistent styling and navigation patterns.
 
+### 4. Activity 5: Basic Secure Coding
+- **Input Validation**: Application intake and opportunity search enforce field bounds, trim text, and show validation feedback.
+- **XSS Prevention**: User-entered application details are escaped before rendering; tracker searches are filtered but never echoed into the page.
+- **File Selection**: Application documents are screened against an extension allowlist and a 5 MB size limit. These client-side checks are not malware scanning.
+- **Sensitive State**: Passwords are not written to browser storage. Logout clears temporary module submissions, form fields, filters, and uploaded-document metadata.
+- **Password Feedback**: The login form displays live feedback using the project's existing `SecurityModule.evaluatePasswordSecurity` function. The instructor's separate `password_strength_helper.js` was not among the supplied files.
+
 ---
 
 ## 🔒 Security Design Principles Implemented (SSD Focus)

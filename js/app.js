@@ -98,9 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const activityAppForm = document.getElementById('activity3-application-form');
   const activityAppFeedback = document.getElementById('module-application-feedback');
   const activitySubmissionsList = document.getElementById('activity3-submissions-list');
+  const activityTrackerForm = document.getElementById('activity3-tracker-form');
   const activitySearchInput = document.getElementById('activity3-search');
   const activityTypeFilter = document.getElementById('activity3-type-filter');
   const activityTrackerList = document.getElementById('activity3-tracker-list');
+  const activityTrackerFeedback = document.getElementById('activity3-search-feedback');
 
   // Modal Elements
   const applicationModal = document.getElementById('application-modal');
@@ -211,14 +213,29 @@ document.addEventListener('DOMContentLoaded', () => {
       state.user = null;
       state.currentRole = 'GUEST';
       state.uploadedDocuments = [];
+      state.activity3Submissions = [];
       if (applicationModal) applicationModal.classList.remove('active');
       if (loginForm) loginForm.reset();
       if (passwordInput) {
         passwordInput.value = '';
         passwordInput.type = 'password';
       }
+      updatePasswordStrength();
       if (togglePasswordBtn) togglePasswordBtn.innerHTML = '<i class="fa-solid fa-eye"></i>';
       if (fileInput) fileInput.value = '';
+      if (activityAppForm) activityAppForm.reset();
+      if (activityAppFeedback) {
+        activityAppFeedback.textContent = '';
+        activityAppFeedback.className = 'module-feedback';
+      }
+      if (activitySearchInput) activitySearchInput.value = '';
+      if (activityTypeFilter) activityTypeFilter.value = 'all';
+      if (activityTrackerFeedback) {
+        activityTrackerFeedback.textContent = '';
+        activityTrackerFeedback.className = 'module-feedback';
+      }
+      renderActivitySubmissions();
+      renderActivityTracker();
       if (inputEligCgpa) inputEligCgpa.value = '';
       if (inputEligIncome) inputEligIncome.value = '';
       if (inputEligProvince) inputEligProvince.value = '';
@@ -275,11 +292,28 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderActivityTracker() {
     if (!activityTrackerList) return;
 
-    const keyword = (activitySearchInput ? activitySearchInput.value : '').trim().toLowerCase();
+    const rawKeyword = activitySearchInput ? activitySearchInput.value : '';
+    const trimmedKeyword = rawKeyword.trim();
+    if (trimmedKeyword.length > 80) {
+      if (activityTrackerFeedback) {
+        activityTrackerFeedback.textContent = 'Search terms must be 80 characters or fewer.';
+        activityTrackerFeedback.className = 'module-feedback error';
+      }
+      return;
+    }
+    if (activityTrackerFeedback) {
+      activityTrackerFeedback.textContent = '';
+      activityTrackerFeedback.className = 'module-feedback';
+    }
+
+    const keyword = trimmedKeyword.toLowerCase();
     const type = activityTypeFilter ? activityTypeFilter.value : 'all';
 
     const items = SCHOLARSHIPS_DATA.filter(item => {
-      const containsText = !keyword || item.title.toLowerCase().includes(keyword) || item.organization.toLowerCase().includes(keyword);
+      const containsText = !keyword ||
+        item.title.toLowerCase().includes(keyword) ||
+        item.organization.toLowerCase().includes(keyword) ||
+        item.degreeLevel.toLowerCase().includes(keyword);
       const matchesType = type === 'all' || item.category === type;
       return containsText && matchesType;
     });
@@ -315,6 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (activityAppForm) {
     activityAppForm.addEventListener('submit', (event) => {
       event.preventDefault();
+      if (!authorizeRole('STUDENT', 'Scholarship application intake')) return;
 
       const applicant = document.getElementById('activity3-student-name').value.trim();
       const scholarship = document.getElementById('activity3-scholarship').value.trim();
@@ -322,8 +357,20 @@ document.addEventListener('DOMContentLoaded', () => {
       const income = parseFloat(document.getElementById('activity3-income').value);
       const note = document.getElementById('activity3-note').value.trim();
 
-      if (!applicant || !scholarship || Number.isNaN(cgpa) || Number.isNaN(income)) {
-        setActivityFeedback('Please complete all required fields before submitting the scholarship application.', 'error');
+      if (!applicant || applicant.length < 2 || applicant.length > 80 ||
+          !scholarship || Number.isNaN(cgpa) || Number.isNaN(income) ||
+          !Number.isFinite(cgpa) || !Number.isFinite(income) ||
+          cgpa < 0 || cgpa > 4 || income < 0 || income > 5000000 ||
+          note.length > 500) {
+        setActivityFeedback('Enter a name (2-80 characters), select a scholarship, and provide CGPA (0-4) and income (0-5,000,000 PKR). Notes may contain up to 500 characters.', 'error');
+        return;
+      }
+
+      const scholarshipSelect = document.getElementById('activity3-scholarship');
+      const validScholarship = Array.from(scholarshipSelect.options)
+        .some(option => option.value === scholarship && !option.disabled);
+      if (!validScholarship) {
+        setActivityFeedback('Please select a scholarship from the available options.', 'error');
         return;
       }
 
@@ -358,6 +405,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (activitySearchInput) {
     activitySearchInput.addEventListener('input', renderActivityTracker);
+  }
+
+  if (activityTrackerForm) {
+    activityTrackerForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      renderActivityTracker();
+    });
   }
 
   if (activityTypeFilter) {
@@ -539,6 +593,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('login-form');
   const passwordInput = document.getElementById('login-password');
   const togglePasswordBtn = document.getElementById('toggle-password-btn');
+  const passwordStrengthFeedback = document.getElementById('password-strength-feedback');
+
+  function updatePasswordStrength() {
+    if (!passwordInput || !passwordStrengthFeedback) return;
+    if (!passwordInput.value) {
+      passwordStrengthFeedback.textContent = '';
+      passwordStrengthFeedback.hidden = true;
+      return;
+    }
+
+    const result = SecurityModule.evaluatePasswordSecurity(passwordInput.value);
+    passwordStrengthFeedback.textContent = `Password strength: ${result.label}. Use at least 8 characters with uppercase, lowercase, a number, and a symbol.`;
+    passwordStrengthFeedback.dataset.strength = result.label;
+    passwordStrengthFeedback.hidden = false;
+  }
+
+  if (passwordInput) {
+    passwordInput.addEventListener('input', updatePasswordStrength);
+  }
 
   // Toggle Password Visibility
   if (togglePasswordBtn && passwordInput) {
@@ -563,6 +636,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!account) return;
       document.getElementById('login-email').value = account.email;
       passwordInput.value = account.password;
+      updatePasswordStrength();
     });
   });
 
@@ -576,6 +650,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const pass = passwordInput.value;
+      if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !pass || pass.length > 128) {
+        showToast('Enter a valid email address and a password of 1-128 characters.', 'danger');
+        return;
+      }
       const account = DEMO_USERS.find(user => user.email === email && user.password === pass);
 
       if (!account) {
@@ -587,9 +665,13 @@ document.addEventListener('DOMContentLoaded', () => {
           details: 'Rejected invalid demo credentials.',
           type: 'WARN'
         });
+        passwordInput.value = '';
+        updatePasswordStrength();
         return;
       }
 
+      passwordInput.value = '';
+      updatePasswordStrength();
       state.user = {
         name: account.name,
         email: account.email,
@@ -657,7 +739,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function handleFileSelection(file) {
-    if (!authorizeRole('STUDENT', 'Document upload')) return;
+    if (!authorizeRole('STUDENT', 'Document upload')) {
+      if (fileInput) fileInput.value = '';
+      return;
+    }
     const result = SecurityModule.validateFileUpload(file);
 
     if (!result.valid) {
@@ -665,6 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
         alert(result.message); // High priority alert for malicious file block
       }
       showToast(result.message, 'danger');
+      if (fileInput) fileInput.value = '';
       return;
     }
 
@@ -679,6 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     state.uploadedDocuments.push(docObj);
     renderUploadedDocuments();
+    if (fileInput) fileInput.value = '';
     showToast(`Document '${file.name}' passed the client-side demo checks.`, 'success');
 
     SecurityModule.logEvent({

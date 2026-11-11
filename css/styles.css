@@ -694,6 +694,20 @@ a:hover { color: var(--primary); }
   color: var(--danger);
 }
 
+#activity3-search-feedback {
+  grid-column: 1 / -1;
+}
+
+.password-strength-feedback {
+  margin: 0.4rem 0 0;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+}
+
+.password-strength-feedback[hidden] {
+  display: none;
+}
+
 .module-record-list {
   display: grid;
   gap: 0.85rem;
@@ -1327,4 +1341,3 @@ a:hover { color: var(--primary); }
     grid-template-columns: 1fr !important;
   }
 }
-
