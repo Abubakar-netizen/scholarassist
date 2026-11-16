@@ -1,24 +1,3 @@
-const DEMO_USERS = [
-  {
-    email: 'student@university.edu.pk',
-    password: 'Student#2026',
-    name: 'Abubakar Awan',
-    role: 'STUDENT',
-    cnic: '35202-1234567-1',
-    cgpa: 3.45,
-    income: 55000,
-    discipline: 'Computer Science',
-    degree: 'BS',
-    province: 'Punjab'
-  },
-  {
-    email: 'officer@scholarassist.edu.pk',
-    password: 'Officer#2026',
-    name: 'Sara Malik',
-    role: 'OFFICER'
-  }
-];
-
 /* ==========================================================================
    ScholarAssist - Main Application Controller
    Handles View Routing, Interactivity, Role-Based Adaptations, 
@@ -113,11 +92,11 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================================== */
   function navigateTo(viewId) {
     if (viewId === 'login-view' && state.user) {
-      showToast('Log out before signing in with another demo account.', 'info');
+      showToast('Log out before signing in with another account.', 'info');
       viewId = 'portal-view';
     }
     if (viewId === 'portal-view' && !state.user) {
-      showToast('Sign in with a demo account to access the role-specific portal.', 'warning');
+      showToast('Sign in to access the role-specific portal.', 'warning');
       viewId = 'login-view';
     }
 
@@ -210,10 +189,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (logoutButton) {
     logoutButton.addEventListener('click', () => {
+      sessionStorage.removeItem('scholarassist_token');
       state.user = null;
       state.currentRole = 'GUEST';
       state.uploadedDocuments = [];
       state.activity3Submissions = [];
+      state.myApplications = [];
       if (applicationModal) applicationModal.classList.remove('active');
       if (loginForm) loginForm.reset();
       if (passwordInput) {
@@ -244,7 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('modal-applicant-cnic').value = '';
       eligOutputBadge.textContent = 'SIGN IN TO CHECK ELIGIBILITY';
       eligOutputBadge.className = 'status-badge-lg';
-      eligOutputDesc.textContent = 'Sign in with the student demo account to evaluate scholarship rules.';
+      eligOutputDesc.textContent = 'Sign in with a student account to evaluate scholarship rules.';
       eligMatchList.replaceChildren();
       activeApplyingScholarship = null;
       renderUploadedDocuments();
@@ -347,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (activityAppForm) {
-    activityAppForm.addEventListener('submit', (event) => {
+    activityAppForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (!authorizeRole('STUDENT', 'Scholarship application intake')) return;
 
@@ -379,27 +360,48 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const newSubmission = {
-        id: `ACT-3-${String(state.activity3Submissions.length + 1001)}`,
-        applicant,
-        scholarship,
-        cgpa,
-        income,
-        note: note || 'No additional note provided.',
-        status: cgpa >= 3.0 && income <= 70000 ? 'Eligible' : 'Pending'
-      };
+      const scholarshipRecord = SCHOLARSHIPS_DATA.find(item => item.title === scholarship);
 
-      state.activity3Submissions.unshift(newSubmission);
-      activityAppForm.reset();
-      renderActivitySubmissions();
-      setActivityFeedback(`Application submitted successfully for ${newSubmission.scholarship}.`, 'success');
-      SecurityModule.logEvent({
-        actor: state.user ? state.user.email : 'guest_visitor',
-        role: state.currentRole,
-        action: 'MODULE_SUBMISSION_CREATED',
-        details: `New scholarship request created: ${newSubmission.scholarship}`,
-        type: 'INFO'
-      });
+      try {
+        const payload = await apiRequest('/api/applications', {
+          method: 'POST',
+          body: JSON.stringify({
+            applicantName: applicant,
+            scholarshipTitle: scholarship,
+            scholarshipId: scholarshipRecord ? scholarshipRecord.id : scholarship,
+            cgpa,
+            income,
+            note: note || 'No additional note provided.',
+            documentsVerified: state.uploadedDocuments.length
+          })
+        });
+
+        const newSubmission = {
+          id: payload.id,
+          applicant: payload.applicantName,
+          scholarship: payload.scholarshipTitle,
+          cgpa: payload.cgpa,
+          income: payload.income,
+          note: payload.note,
+          status: payload.status === 'Under Review' ? 'Pending' : payload.status
+        };
+
+        state.activity3Submissions = [newSubmission, ...state.activity3Submissions.filter(item => item.id !== payload.id)];
+        state.myApplications = [payload, ...state.myApplications.filter(item => item.id !== payload.id)];
+        activityAppForm.reset();
+        renderActivitySubmissions();
+        renderMyApplications();
+        setActivityFeedback(`Application submitted successfully for ${newSubmission.scholarship}.`, 'success');
+        SecurityModule.logEvent({
+          actor: state.user ? state.user.email : 'guest_visitor',
+          role: state.currentRole,
+          action: 'MODULE_SUBMISSION_CREATED',
+          details: `New scholarship request created: ${newSubmission.scholarship}`,
+          type: 'INFO'
+        });
+      } catch (error) {
+        setActivityFeedback(error.message || 'The scholarship application could not be submitted.', 'error');
+      }
     });
   }
 
@@ -418,8 +420,115 @@ document.addEventListener('DOMContentLoaded', () => {
     activityTypeFilter.addEventListener('change', renderActivityTracker);
   }
 
+  async function apiRequest(path, options = {}) {
+    const token = sessionStorage.getItem('scholarassist_token');
+    const headers = { ...(options.headers || {}) };
+
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (options.body && !headers['Content-Type'] && !(options.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const response = await fetch(path, {
+      ...options,
+      headers
+    });
+
+    const text = await response.text();
+    let payload = null;
+
+    try {
+      payload = text ? JSON.parse(text) : null;
+    } catch (error) {
+      payload = { message: text || 'Request failed.' };
+    }
+
+    if (!response.ok) {
+      throw new Error(payload?.message || 'Request failed.');
+    }
+
+    return payload;
+  }
+
+  async function loadScholarshipsFromApi() {
+    try {
+      const scholarships = await apiRequest('/api/scholarships');
+      SCHOLARSHIPS_DATA.splice(0, SCHOLARSHIPS_DATA.length, ...scholarships);
+      state.filteredScholarships = [...SCHOLARSHIPS_DATA];
+      renderScholarships(state.filteredScholarships);
+      renderActivityTracker();
+      evaluateEligibilityEngine();
+    } catch (error) {
+      console.error('Scholarship sync failed:', error);
+      showToast('Unable to sync scholarship catalog from the backend.', 'warning');
+    }
+  }
+
+  async function loadUserDashboardData(role) {
+    try {
+      if (role === 'STUDENT') {
+        const applications = await apiRequest('/api/applications/my');
+        state.myApplications = applications;
+        state.activity3Submissions = applications.map(app => ({
+          id: app.id,
+          applicant: app.applicantName,
+          scholarship: app.scholarshipTitle,
+          cgpa: app.cgpa,
+          income: app.income,
+          note: app.note,
+          status: app.status === 'Under Review' ? 'Pending' : app.status
+        }));
+      }
+
+      if (role === 'OFFICER') {
+        const applications = await apiRequest('/api/applications/all');
+        state.myApplications = applications;
+      }
+
+      renderMyApplications();
+      renderReviewApplications();
+      renderActivitySubmissions();
+    } catch (error) {
+      console.error('Dashboard sync failed:', error);
+      showToast('Unable to load the latest application data from the backend.', 'warning');
+    }
+  }
+
+  async function loadCurrentUserSession() {
+    const token = sessionStorage.getItem('scholarassist_token');
+    if (!token) return;
+
+    try {
+      const response = await apiRequest('/api/auth/profile');
+      state.user = response.user;
+      state.currentRole = response.user.role;
+
+      if (response.user.role === 'STUDENT') {
+        inputEligCgpa.value = response.user.cgpa ?? '';
+        inputEligIncome.value = response.user.income ?? '';
+        inputEligProvince.value = response.user.province ?? 'Punjab';
+        inputEligDiscipline.value = response.user.discipline ?? 'Computer Science';
+      }
+
+      renderRoleDashboard();
+      if (response.user.role === 'STUDENT') {
+        evaluateEligibilityEngine();
+      }
+      await loadUserDashboardData(response.user.role);
+      navigateTo('portal-view');
+    } catch (error) {
+      console.error('Session restore failed:', error);
+      sessionStorage.removeItem('scholarassist_token');
+    }
+  }
+
   renderActivitySubmissions();
   renderActivityTracker();
+  loadScholarshipsFromApi();
+  loadCurrentUserSession();
 
   /* ==========================================================================
      3. Scholarship Search & Real-Time Filtering
@@ -591,9 +700,27 @@ document.addEventListener('DOMContentLoaded', () => {
      5. Authentication & Security Form Interactions
      ========================================================================== */
   const loginForm = document.getElementById('login-form');
+  const registerForm = document.getElementById('register-form');
   const passwordInput = document.getElementById('login-password');
   const togglePasswordBtn = document.getElementById('toggle-password-btn');
   const passwordStrengthFeedback = document.getElementById('password-strength-feedback');
+  const authModeButtons = document.querySelectorAll('.auth-mode-btn');
+
+  function toggleAuthMode(mode) {
+    const loginVisible = mode === 'login';
+    if (loginForm) loginForm.hidden = !loginVisible;
+    if (registerForm) registerForm.hidden = loginVisible;
+    authModeButtons.forEach(btn => {
+      const isActive = btn.dataset.authMode === mode;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+  }
+
+  authModeButtons.forEach(button => {
+    button.addEventListener('click', () => toggleAuthMode(button.dataset.authMode));
+  });
+  toggleAuthMode('login');
 
   function updatePasswordStrength() {
     if (!passwordInput || !passwordStrengthFeedback) return;
@@ -630,77 +757,110 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  document.querySelectorAll('[data-demo-account]').forEach(button => {
-    button.addEventListener('click', () => {
-      const account = DEMO_USERS.find(user => user.role === button.dataset.demoAccount);
-      if (!account) return;
-      document.getElementById('login-email').value = account.email;
-      passwordInput.value = account.password;
-      updatePasswordStrength();
-    });
-  });
-
   // Login Form Submission Handler
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (state.user) {
-        showToast('Log out before signing in with another demo account.', 'warning');
+        showToast('Log out before signing in with another account.', 'warning');
         return;
       }
+
       const email = document.getElementById('login-email').value.trim().toLowerCase();
       const pass = passwordInput.value;
       if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !pass || pass.length > 128) {
         showToast('Enter a valid email address and a password of 1-128 characters.', 'danger');
         return;
       }
-      const account = DEMO_USERS.find(user => user.email === email && user.password === pass);
 
-      if (!account) {
-        showToast('Access Denied: demo email or password is incorrect.', 'danger');
+      try {
+        const payload = await apiRequest('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password: pass })
+        });
+
+        sessionStorage.setItem('scholarassist_token', payload.token);
+        state.user = payload.user;
+        state.currentRole = payload.user.role;
+
+        if (payload.user.role === 'STUDENT') {
+          inputEligCgpa.value = payload.user.cgpa ?? '';
+          inputEligIncome.value = payload.user.income ?? '';
+          inputEligProvince.value = payload.user.province ?? 'Punjab';
+          inputEligDiscipline.value = payload.user.discipline ?? 'Computer Science';
+          evaluateEligibilityEngine();
+        }
+
+        passwordInput.value = '';
+        updatePasswordStrength();
+        renderRoleDashboard();
+        await loadUserDashboardData(payload.user.role);
+        showToast(`Welcome, ${payload.user.name}. Your ${payload.user.role === 'STUDENT' ? 'student' : 'officer'} dashboard is ready.`, 'success');
+        SecurityModule.logEvent({
+          actor: payload.user.email,
+          role: payload.user.role,
+          action: 'AUTH_LOGIN_SUCCESS',
+          details: `Authenticated backend account for ${payload.user.role}.`,
+          type: 'AUTH'
+        });
+        navigateTo('portal-view');
+      } catch (error) {
+        showToast(error.message || 'Access denied: email or password is incorrect.', 'danger');
         SecurityModule.logEvent({
           actor: 'unknown_user',
           role: 'GUEST',
           action: 'AUTH_LOGIN_FAILED',
-          details: 'Rejected invalid demo credentials.',
+          details: 'Rejected invalid backend credentials.',
           type: 'WARN'
         });
         passwordInput.value = '';
         updatePasswordStrength();
+      }
+    });
+  }
+
+  if (registerForm) {
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('register-name').value.trim();
+      const email = document.getElementById('register-email').value.trim().toLowerCase();
+      const password = document.getElementById('register-password').value;
+      const confirmPassword = document.getElementById('register-confirm-password').value;
+      const role = document.getElementById('register-role').value;
+
+      if (!name || name.length < 2 || name.length > 80) {
+        showToast('Full name must be between 2 and 80 characters.', 'danger');
         return;
       }
 
-      passwordInput.value = '';
-      updatePasswordStrength();
-      state.user = {
-        name: account.name,
-        email: account.email,
-        role: account.role,
-        cnic: account.cnic,
-        cgpa: account.cgpa,
-        income: account.income,
-        discipline: account.discipline,
-        degree: account.degree,
-        province: account.province
-      };
-      state.currentRole = account.role;
-      if (account.role === 'STUDENT') {
-        inputEligCgpa.value = account.cgpa;
-        inputEligIncome.value = account.income;
-        inputEligProvince.value = account.province;
-        inputEligDiscipline.value = account.discipline;
-        evaluateEligibilityEngine();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Please provide a valid email address.', 'danger');
+        return;
       }
-      renderRoleDashboard();
-      showToast(`Welcome, ${account.name}. Your ${account.role === 'STUDENT' ? 'student' : 'officer'} dashboard is ready.`, 'success');
-      SecurityModule.logEvent({
-        actor: account.email,
-        role: account.role,
-        action: 'AUTH_LOGIN_SUCCESS',
-        details: `Authenticated demo account for ${account.role}.`,
-        type: 'AUTH'
-      });
-      navigateTo('portal-view');
+
+      if (password.length < 8 || password.length > 128) {
+        showToast('Password must be between 8 and 128 characters long.', 'danger');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showToast('Passwords do not match.', 'danger');
+        return;
+      }
+
+      try {
+        await apiRequest('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, password, confirmPassword, role })
+        });
+
+        registerForm.reset();
+        toggleAuthMode('login');
+        document.getElementById('login-email').value = email;
+        showToast('Account created successfully. Please sign in.', 'success');
+      } catch (error) {
+        showToast(error.message || 'Unable to create the account.', 'danger');
+      }
     });
   }
 

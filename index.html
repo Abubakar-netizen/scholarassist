@@ -196,19 +196,24 @@
             <p style="font-size: 0.875rem;">Enter your verified credentials to access your secure portal</p>
           </div>
 
+          <div class="auth-toggle" style="display:flex; gap:0.75rem; margin-bottom:1rem;">
+            <button type="button" class="btn btn-secondary btn-sm auth-mode-btn active" data-auth-mode="login">Sign In</button>
+            <button type="button" class="btn btn-secondary btn-sm auth-mode-btn" data-auth-mode="register">Create Account</button>
+          </div>
+
           <!-- Login Form -->
           <form id="login-form">
             <div class="form-group">
-              <label class="form-label" for="login-email">Email Address / Student ID</label>
+              <label class="form-label" for="login-email">Email Address</label>
               <div class="form-input-wrap">
-                <input type="email" class="form-input" id="login-email" placeholder="Choose a demo account below" autocomplete="username" maxlength="254" required>
+                <input type="email" class="form-input" id="login-email" placeholder="Enter your email address" autocomplete="username" maxlength="254" required>
               </div>
             </div>
 
             <div class="form-group">
               <label class="form-label" for="login-password">Password</label>
               <div class="form-input-wrap">
-                <input type="password" class="form-input" id="login-password" placeholder="Demo account password" autocomplete="current-password" maxlength="128" required aria-describedby="password-strength-feedback">
+                <input type="password" class="form-input" id="login-password" placeholder="Enter your password" autocomplete="current-password" maxlength="128" required aria-describedby="password-strength-feedback">
                 <button type="button" class="input-icon-btn" id="toggle-password-btn" title="Show/Hide Password">
                   <i class="fa-solid fa-eye"></i>
                 </button>
@@ -217,28 +222,49 @@
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%;">
-              <i class="fa-solid fa-right-to-bracket"></i> Sign In to Demo
+              <i class="fa-solid fa-right-to-bracket"></i> Sign In
             </button>
           </form>
 
-          <div class="demo-accounts">
-            <h3>Activity 2 Demo Accounts</h3>
-            <p>Select an account to fill the login form. The role is assigned from the credential record.</p>
-            <button class="demo-account-btn" type="button" data-demo-account="STUDENT">
-              <span><strong>Student / Applicant</strong><small>student@university.edu.pk / Student#2026</small></span>
-              <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          <form id="register-form" hidden>
+            <div class="form-group">
+              <label class="form-label" for="register-name">Full Name</label>
+              <input type="text" class="form-input" id="register-name" placeholder="Enter your full name" maxlength="80" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-email">Email Address</label>
+              <input type="email" class="form-input" id="register-email" placeholder="Enter your email address" maxlength="254" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-password">Password</label>
+              <input type="password" class="form-input" id="register-password" placeholder="Create a strong password" minlength="8" maxlength="128" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-confirm-password">Confirm Password</label>
+              <input type="password" class="form-input" id="register-confirm-password" placeholder="Confirm your password" minlength="8" maxlength="128" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-role">Account Type</label>
+              <select id="register-role" class="form-input" required>
+                <option value="STUDENT">Student / Applicant</option>
+                <option value="OFFICER">Scholarship Review Officer</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i class="fa-solid fa-user-plus"></i> Create Account
             </button>
-            <button class="demo-account-btn" type="button" data-demo-account="OFFICER">
-              <span><strong>Scholarship Review Officer</strong><small>officer@scholarassist.edu.pk / Officer#2026</small></span>
-              <i class="fa-solid fa-arrow-right-to-bracket"></i>
-            </button>
-          </div>
+          </form>
 
           <!-- Security Awareness Callout -->
           <div class="security-alert-box">
             <i class="fa-solid fa-shield-cat"></i>
             <div>
-              <strong>Prototype Security Note:</strong> This static demo checks hard-coded credentials in browser JavaScript; anyone can inspect or bypass them. It is not real authentication or data protection. Production requires server-side identity checks, protected sessions, and secure password hashing.
+              <strong>Backend Authentication:</strong> ScholarAssist verifies credentials on the server, issues a JWT after successful login, and enforces role-based access for protected endpoints.
             </div>
           </div>
         </div>
