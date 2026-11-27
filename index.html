@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScholarAssist — Secure Scholarship Assistance Management System</title>
+  <meta name="description" content="ScholarAssist is a secure web-based scholarship management platform empowering Pakistani students to discover opportunities, check rule-based eligibility, submit secure documents, and track applications with audit logging.">
+  
+  <!-- Google Fonts & FontAwesome Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="logo" data-target-view="home-view" style="cursor: pointer;">
+        <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="logo-text">Scholar<span>Assist</span></div>
+      </div>
+
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="#home" class="nav-link active" data-view="home-view"><i class="fa-solid fa-house"></i> Home</a></li>
+          <li><a href="#scholarships" class="nav-link" data-view="portal-view"><i class="fa-solid fa-graduation-cap"></i> Find Scholarships</a></li>
+          <li><a href="#login" class="nav-link" data-view="login-view"><i class="fa-solid fa-lock"></i> Portal Entry</a></li>
+          <li><a href="#audit" class="nav-link" data-view="audit-view"><i class="fa-solid fa-user-shield"></i> Security Audit</a></li>
+          <li><a href="#depmap" class="nav-link" data-view="depmap-view"><i class="fa-solid fa-diagram-project"></i> Dep. Map</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="role-pill" id="role-indicator" aria-live="polite">
+          <span class="role-dot"></span>
+          <span id="active-role-name">Guest</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="logout-btn" type="button" hidden>
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+        <button class="btn btn-primary btn-sm" data-target-view="login-view" id="login-nav-btn">
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==========================================================================
+         PAGE 1: HOME / LANDING PAGE
+         ========================================================================== -->
+    <section id="home-view" class="view-section active">
+      <div class="hero">
+        <div>
+          <div class="hero-badge">
+            <i class="fa-solid fa-shield-cat"></i> Secure Software Development (SSD) Project
+          </div>
+          <h1 class="hero-title">Centralized, Secure <span>Scholarship Management</span> for Students</h1>
+          <p class="hero-desc">
+            ScholarAssist connects Pakistani students with higher education scholarships through transparent eligibility checks, role-specific dashboards, application review, and durable security audit logging.
+          </p>
+          <div class="hero-btns">
+            <button class="btn btn-primary" data-target-view="portal-view">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> Discover Scholarships
+            </button>
+            <button class="btn btn-secondary" data-target-view="login-view">
+              <i class="fa-solid fa-user-shield"></i> Secure Portal Sign-In
+            </button>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <h3>12,500+</h3>
+              <p>Applications Processed</p>
+            </div>
+            <div class="stat-item">
+              <h3>Rs. 450M+</h3>
+              <p>Grants Disbursed</p>
+            </div>
+            <div class="stat-item">
+              <h3>100%</h3>
+              <p>Audit Logged</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+              <span class="security-badge-sm"><i class="fa-solid fa-user-lock"></i> Role-Based Secure Portal</span>
+              <span style="font-size: 0.8rem; color: var(--text-dim);">Real-Time Security Feed</span>
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.8); border-radius: var(--radius-md); padding: 1.25rem; border: 1px solid var(--border-glass);">
+              <div style="display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem;">
+                <div style="width: 42px; height: 42px; background: rgba(6, 182, 212, 0.15); color: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                  <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div>
+                  <h4 style="font-size: 0.95rem;">Rule-Based Eligibility Engine</h4>
+                  <p style="font-size: 0.8rem; color: var(--text-muted);">Transparent, deterministic criteria checks</p>
+                </div>
+              </div>
+
+              <div style="font-size: 0.85rem; background: rgba(31, 41, 55, 0.6); padding: 0.75rem; border-radius: var(--radius-sm); margin-bottom: 0.85rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                  <span style="color: var(--text-dim);">Minimum CGPA Required:</span>
+                  <span style="color: var(--text-main); font-weight: 600;">3.0 / 4.0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: var(--text-dim);">Household Income Limit:</span>
+                  <span style="color: var(--text-main); font-weight: 600;">PKR 60,000 / mo</span>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 0.5rem;">
+                <span class="file-security-tag" style="background: rgba(16, 185, 129, 0.15); color: var(--success);"><i class="fa-solid fa-check"></i> Non-Repudiation Logs</span>
+                <span class="file-security-tag" style="background: rgba(59, 130, 246, 0.15); color: var(--info);"><i class="fa-solid fa-key"></i> Least Privilege</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comprehensive System Modules (12 Core Modules Showcase) -->
+      <div style="margin-top: 5rem;">
+        <div class="section-header">
+          <div class="section-tag">System Architecture</div>
+          <h2 class="section-title">Designed with Secure Software Principles</h2>
+          <p>ScholarAssist incorporates 12 integrated security & operational modules structured specifically for our Secure Security Design semester evaluation.</p>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-fingerprint"></i></div>
+            <h3 class="feature-title">1. Authentication & Accounts</h3>
+            <p class="feature-desc">Verified accounts map students and review officers to separate role-specific dashboards.</p>
+            <span class="security-badge-sm">Authentication Property</span>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-sliders"></i></div>
+            <h3 class="feature-title">2. Profile & Rule Engine</h3>
+            <p class="feature-desc">Rule-based deterministic engine evaluating student CGPA, income thresholds, and domicile without opaque decisions.</p>
+            <span class="security-badge-sm">Transparency & Integrity</span>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-list-check"></i></div>
+            <h3 class="feature-title">3. Scholarship Management</h3>
+            <p class="feature-desc">Allows review officers to inspect submitted applications and update their status in the secure review queue.</p>
+            <span class="security-badge-sm">Role-Based Access Control</span>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-shield-virus"></i></div>
+            <h3 class="feature-title">6. Secure Document Upload</h3>
+            <p class="feature-desc">Strict file-extension sandbox preventing malicious execution. Enforces extension whitelisting (.pdf, .jpg) & size caps.</p>
+            <span class="security-badge-sm">Malware & File Defense</span>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-file-signature"></i></div>
+            <h3 class="feature-title">10. Audit & Event Logging</h3>
+            <p class="feature-desc">Audit events record sign-ins, role-specific actions, and access-denied attempts.</p>
+            <span class="security-badge-sm">Accountability & Auditability</span>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fa-solid fa-user-shield"></i></div>
+            <h3 class="feature-title">12. Threat Modeling Matrix</h3>
+            <p class="feature-desc">STRIDE methodology safeguards guarding against Broken Access Control (IDOR), SQL Injection, and privilege escalation.</p>
+            <span class="security-badge-sm">STRIDE Threat Resilience</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         PAGE 2: AUTHENTICATION & USER ENTRY PAGE
+         ========================================================================== -->
+    <section id="login-view" class="view-section">
+      <div class="auth-wrapper">
+        <div class="glass-card">
+          <div style="text-align: center; margin-bottom: 1.75rem;">
+            <div class="logo-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.5rem;">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h2>ScholarAssist Portal Sign-In</h2>
+            <p style="font-size: 0.875rem;">Enter your verified credentials to access your secure portal</p>
+          </div>
+
+          <div class="auth-toggle" style="display:flex; gap:0.75rem; margin-bottom:1rem;">
+            <button type="button" class="btn btn-secondary btn-sm auth-mode-btn active" data-auth-mode="login">Sign In</button>
+            <button type="button" class="btn btn-secondary btn-sm auth-mode-btn" data-auth-mode="register">Create Account</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="login-form">
+            <div class="form-group">
+              <label class="form-label" for="login-email">Email Address</label>
+              <div class="form-input-wrap">
+                <input type="email" class="form-input" id="login-email" placeholder="Enter your email address" autocomplete="username" maxlength="254" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-password">Password</label>
+              <div class="form-input-wrap">
+                <input type="password" class="form-input" id="login-password" placeholder="Enter your password" autocomplete="current-password" maxlength="128" required aria-describedby="password-strength-feedback">
+                <button type="button" class="input-icon-btn" id="toggle-password-btn" title="Show/Hide Password">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <p id="password-strength-feedback" class="password-strength-feedback" aria-live="polite" hidden></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i class="fa-solid fa-right-to-bracket"></i> Sign In
+            </button>
+          </form>
+
+          <form id="register-form" hidden>
+            <div class="form-group">
+              <label class="form-label" for="register-name">Full Name</label>
+              <input type="text" class="form-input" id="register-name" placeholder="Enter your full name" maxlength="80" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-email">Email Address</label>
+              <input type="email" class="form-input" id="register-email" placeholder="Enter your email address" maxlength="254" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-password">Password</label>
+              <input type="password" class="form-input" id="register-password" placeholder="Create a strong password" minlength="8" maxlength="128" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-confirm-password">Confirm Password</label>
+              <input type="password" class="form-input" id="register-confirm-password" placeholder="Confirm your password" minlength="8" maxlength="128" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="register-role">Account Type</label>
+              <select id="register-role" class="form-input" required>
+                <option value="STUDENT">Student / Applicant</option>
+                <option value="OFFICER">Scholarship Review Officer</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i class="fa-solid fa-user-plus"></i> Create Account
+            </button>
+          </form>
+
+          <!-- Security Awareness Callout -->
+          <div class="security-alert-box">
+            <i class="fa-solid fa-shield-cat"></i>
+            <div>
+              <strong>Backend Authentication:</strong> ScholarAssist verifies credentials on the server, issues a JWT after successful login, and enforces role-based access for protected endpoints.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         PAGE 3: CORE FUNCTIONAL PAGE - SCHOLARSHIP PORTAL & APPLICATION SYSTEM
+         ========================================================================== -->
+    <section id="portal-view" class="view-section">
+      <div id="student-dashboard" class="role-dashboard" hidden>
+      <div class="portal-header">
+        <div>
+          <h2>Student Dashboard</h2>
+          <p>Discover grants, check your eligibility, submit applications, and track decisions.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="btn btn-secondary btn-sm" id="my-applications-tab" onclick="document.getElementById('my-apps-section').scrollIntoView({behavior:'smooth'})">
+            <i class="fa-solid fa-folder-closed"></i> My Applications
+          </button>
+        </div>
+      </div>
+
+      <div class="student-profile-card">
+        <div>
+          <span class="section-tag">Signed-in student</span>
+          <h3 id="student-name-display"></h3>
+          <p id="student-email-display"></p>
+        </div>
+        <div>
+          <span class="profile-data-label">Your CNIC (visible only in your student session)</span>
+          <strong id="student-cnic-display"></strong>
+        </div>
+      </div>
+
+      <div class="module-tabs" aria-label="Application module navigation">
+        <button class="module-tab active" type="button" data-module-tab="module-application">
+          <i class="fa-solid fa-file-circle-check"></i> Module 1: Application Intake
+        </button>
+        <button class="module-tab" type="button" data-module-tab="module-tracker">
+          <i class="fa-solid fa-clipboard-list"></i> Module 2: Opportunity Tracker
+        </button>
+      </div>
+
+      <div id="module-application" class="activity-module-panel active">
+        <div class="module-panel-header">
+          <div>
+            <span class="section-tag">Application Management</span>
+            <h3>Scholarship Application Intake</h3>
+          </div>
+        </div>
+
+        <form id="activity3-application-form" class="activity-form">
+          <div class="activity-form-grid">
+            <div class="form-group">
+              <label class="form-label" for="activity3-student-name">Applicant Name</label>
+              <input type="text" id="activity3-student-name" class="form-input" placeholder="Enter full name" minlength="2" maxlength="80" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="activity3-scholarship">Scholarship</label>
+              <select id="activity3-scholarship" class="form-input" required>
+                <option value="">Select a scholarship</option>
+                <option value="HEC Need-Based Scholarship">HEC Need-Based Scholarship</option>
+                <option value="Ehsaas Undergraduate Scholarship">Ehsaas Undergraduate Scholarship</option>
+                <option value="PEEF Merit Scholarship">PEEF Merit Scholarship</option>
+                <option value="Ignite ICT Scholarship">Ignite ICT Scholarship</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="activity3-cgpa">CGPA</label>
+              <input type="number" id="activity3-cgpa" class="form-input" min="0" max="4" step="0.01" placeholder="e.g. 3.45" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="activity3-income">Monthly Household Income (PKR)</label>
+              <input type="number" id="activity3-income" class="form-input" min="0" max="5000000" step="1" placeholder="e.g. 45000" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="activity3-note">Additional Information</label>
+            <textarea id="activity3-note" class="form-input" rows="4" maxlength="500" placeholder="Briefly explain your academic need or reason for applying..."></textarea>
+          </div>
+          <div class="activity-form-actions">
+            <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
+            <button class="btn btn-secondary" type="reset"><i class="fa-solid fa-rotate-left"></i> Clear</button>
+          </div>
+        </form>
+
+        <div id="module-application-feedback" class="module-feedback" aria-live="polite"></div>
+        <div id="activity3-submissions-list" class="module-record-list"></div>
+      </div>
+
+      <div id="module-tracker" class="activity-module-panel">
+        <div class="module-panel-header">
+          <div>
+            <span class="section-tag">Scholarship Catalog</span>
+            <h3>Opportunity Tracker and Search</h3>
+          </div>
+        </div>
+
+        <form id="activity3-tracker-form" class="activity-search-row" role="search">
+          <div class="form-group">
+            <label class="form-label" for="activity3-search">Search opportunity</label>
+            <input type="search" id="activity3-search" class="form-input" maxlength="80" aria-describedby="activity3-search-feedback" placeholder="Search by scholarship name...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="activity3-type-filter">Filter by award type</label>
+            <select id="activity3-type-filter" class="form-input">
+              <option value="all">All</option>
+              <option value="Need-Based">Need-Based</option>
+              <option value="Merit-Based">Merit-Based</option>
+              <option value="Need & Merit Based">Need & Merit Based</option>
+              <option value="Research & Talent">Research & Talent</option>
+              <option value="Regional Need-Based">Regional Need-Based</option>
+            </select>
+          </div>
+          <div id="activity3-search-feedback" class="module-feedback" aria-live="polite"></div>
+        </form>
+
+        <div id="activity3-tracker-list" class="module-record-list"></div>
+      </div>
+
+      <!-- DYNAMIC RULE-BASED ELIGIBILITY ENGINE WIDGET -->
+      <div class="eligibility-widget">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <h3 style="font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-calculator" style="color: var(--secondary);"></i> Interactive Rule-Based Eligibility Calculator
+          </h3>
+          <span style="font-size: 0.8rem; color: var(--text-dim);">Determines eligibility deterministically</span>
+        </div>
+
+        <div class="eligibility-grid">
+          <div>
+            <div class="form-group">
+              <label class="form-label" for="elig-cgpa">Current Cumulative GPA (CGPA)</label>
+              <input type="number" step="0.01" min="0" max="4.0" class="form-input" id="elig-cgpa" value="3.45">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elig-income">Monthly Household Income (PKR)</label>
+              <input type="number" step="1000" min="0" class="form-input" id="elig-income" value="55000">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label" for="elig-province">Domicile Province</label>
+                <select class="form-input" id="elig-province">
+                  <option value="Punjab">Punjab</option>
+                  <option value="Sindh">Sindh</option>
+                  <option value="KPK">Khyber Pakhtunkhwa</option>
+                  <option value="Balochistan">Balochistan</option>
+                  <option value="AJK">Azad Jammu & Kashmir</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="elig-discipline">Field of Study</label>
+                <select class="form-input" id="elig-discipline">
+                  <option value="Computer Science">Computer Science & IT</option>
+                  <option value="Engineering">Engineering</option>
+                  <option value="Medicine">Medicine & Health</option>
+                  <option value="Business">Business Studies</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="eligibility-output">
+            <div id="elig-output-badge" class="status-badge-lg eligible">
+              <i class="fa-solid fa-circle-check"></i> ELIGIBLE FOR SCHOLARSHIPS
+            </div>
+            <p id="elig-output-desc" style="font-size: 0.9rem; margin-bottom: 1.25rem;">
+              Your academic records satisfy all deterministic system rules!
+            </p>
+            <div style="width: 100%; text-align: left;">
+              <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.5rem;">Matched Opportunities:</h4>
+              <div id="elig-matched-scholarships"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEARCH & FILTER BAR -->
+      <div class="search-filter-bar">
+        <div>
+          <label class="form-label" for="scholarship-search-input">Keyword Search</label>
+          <input type="text" class="form-input" id="scholarship-search-input" placeholder="Search HEC, Ehsaas, PEEF, Ignite...">
+        </div>
+
+        <div>
+          <label class="form-label" for="filter-field">Field of Study</label>
+          <select class="form-input" id="filter-field">
+            <option value="">All Disciplines</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Medicine">Medicine</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label" for="filter-degree">Degree Level</label>
+          <select class="form-input" id="filter-degree">
+            <option value="">All Levels</option>
+            <option value="BS">Bachelor's (BS)</option>
+            <option value="MS">Master's (MS)</option>
+            <option value="PhD">Doctorate (PhD)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label" for="filter-income">Income Limit Filter</label>
+          <input type="range" min="30000" max="200000" step="5000" value="200000" class="form-input" id="filter-income" style="padding: 0.2rem;">
+          <span style="font-size: 0.75rem; color: var(--text-dim);" id="filter-income-val">PKR 200,000 (Max)</span>
+        </div>
+      </div>
+
+      <!-- SCHOLARSHIP CARDS GRID -->
+      <div id="scholarship-cards-container" class="scholarship-grid"></div>
+
+      <!-- MY SUBMITTED APPLICATIONS SECTION -->
+      <div id="my-apps-section" style="margin-top: 4rem;">
+        <div class="section-header" style="text-align: left; margin-bottom: 1.5rem;">
+          <h2>My Submitted Applications Tracker</h2>
+          <p>Monitor real-time progress, document verification status, and cryptographic audit receipts.</p>
+        </div>
+        <div id="my-applications-list"></div>
+      </div>
+      </div>
+
+      <div id="officer-dashboard" class="role-dashboard" hidden>
+        <div class="portal-header">
+          <div>
+            <div class="section-tag">Scholarship Review Officer</div>
+            <h2>Application Review Dashboard</h2>
+            <p>Review submitted applications, verify document counts, and update application decisions.</p>
+          </div>
+        </div>
+        <div class="glass-card officer-functions">
+          <h3>Officer functions</h3>
+          <ul>
+            <li>Review the submitted scholarship application queue.</li>
+            <li>Check application references and attached-document counts.</li>
+            <li>Update an application to Under Review, Approved, or Rejected.</li>
+          </ul>
+          <p class="privacy-note"><i class="fa-solid fa-eye-slash"></i> Applicant CNICs are masked here; full CNICs are available only in the student’s own session.</p>
+        </div>
+        <div class="section-header" style="text-align: left; margin: 2rem 0 1.5rem;">
+          <h2>Submitted Applications</h2>
+          <p>Status changes are restricted to the Scholarship Review Officer role.</p>
+        </div>
+        <div id="review-applications-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         PAGE 4: SECURITY AUDIT & THREAT MONITORING PAGE
+         ========================================================================== -->
+    <section id="audit-view" class="view-section">
+      <div class="section-header">
+        <div class="section-tag">SSD Accountability & Monitoring</div>
+        <h2 class="section-title">Security Audit Log & STRIDE Matrix</h2>
+        <p>Non-repudiation, action tracking, and defensive threat controls implemented for the ScholarAssist platform.</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+        <!-- Security Audit Events -->
+        <div class="audit-stream-card">
+          <div class="audit-header">
+            <h3><i class="fa-solid fa-terminal" style="color: var(--secondary);"></i> Security Audit Events</h3>
+            <span class="file-security-tag"><i class="fa-solid fa-lock"></i> Session-Only</span>
+          </div>
+          <div id="audit-logs-list" class="audit-logs-container"></div>
+        </div>
+
+        <!-- STRIDE Threat Matrix Card -->
+        <div class="glass-card">
+          <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-shield-virus" style="color: var(--warning);"></i> STRIDE Threat Model Safeguards
+          </h3>
+          <p style="font-size: 0.875rem; margin-bottom: 1.25rem;">
+            Mapping core SSD course security topics directly to our platform defenses:
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.85rem;">
+            <div style="background: rgba(15, 23, 42, 0.8); padding: 0.85rem; border-radius: var(--radius-sm); border-left: 3px solid var(--danger);">
+              <strong>Spoofing Identity:</strong> Password-hashed accounts authenticate through JWT verification and server-side role validation.
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.8); padding: 0.85rem; border-radius: var(--radius-sm); border-left: 3px solid var(--warning);">
+              <strong>Tampering with Data:</strong> Server-side validation and parameterized SQLite queries protect stored records.
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.8); padding: 0.85rem; border-radius: var(--radius-sm); border-left: 3px solid var(--info);">
+              <strong>Repudiation:</strong> Timestamped audit entries record actor, role, action, and outcome.
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.8); padding: 0.85rem; border-radius: var(--radius-sm); border-left: 3px solid var(--secondary);">
+              <strong>Information Disclosure:</strong> Students access only their own records and officer displays mask CNIC values.
+            </div>
+
+            <div style="background: rgba(15, 23, 42, 0.8); padding: 0.85rem; border-radius: var(--radius-sm); border-left: 3px solid var(--success);">
+              <strong>Elevation of Privilege:</strong> Student and Scholarship Review Officer dashboards use separate role checks for protected actions.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         DEPENDENCY MAPPING & FAILURE ANALYSIS
+         ========================================================================== -->
+    <section id="depmap-view" class="view-section">
+      <div class="section-header">
+        <div class="section-tag">Architecture Analysis</div>
+        <h2 class="section-title">Dependency Mapping &amp; Failure Analysis</h2>
+        <p>A comprehensive architectural dependency map, failure scenario analysis, and resilience strategy for ScholarAssist.</p>
+      </div>
+
+      <!-- COMPONENT LEGEND -->
+      <div class="depmap-components-grid">
+        <div class="depmap-comp-card" data-comp="C1">
+          <div class="depmap-comp-badge" style="background: rgba(6,182,212,0.15); color:#06b6d4;">C1</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-display"></i> Student Portal</div>
+            <div class="depmap-comp-role">Multi-page SPA UI Layer, Navigation Router, Role-based View Switcher</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C2">
+          <div class="depmap-comp-badge" style="background: rgba(245,158,11,0.15); color:#f59e0b;">C2</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-magnifying-glass"></i> Scholarship Search Module</div>
+            <div class="depmap-comp-role">Real-time scholarship search, keyword &amp; criteria filtering, card rendering</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C3">
+          <div class="depmap-comp-badge" style="background: rgba(239,68,68,0.15); color:#ef4444;">C3</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-lock"></i> Authentication &amp; RBAC Service</div>
+            <div class="depmap-comp-role">Login, password security, CNIC masking, 4-role access control enforcement</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C4">
+          <div class="depmap-comp-badge" style="background: rgba(59,130,246,0.15); color:#3b82f6;">C4</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-calculator"></i> Eligibility Engine</div>
+            <div class="depmap-comp-role">Rule-based CGPA, income, province &amp; discipline evaluation — ELIGIBLE / NOT ELIGIBLE</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C5">
+          <div class="depmap-comp-badge" style="background: rgba(16,185,129,0.15); color:#10b981;">C5</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-database"></i> Scholarship Database</div>
+            <div class="depmap-comp-role">Single source of truth for all scholarship records, criteria, deadlines &amp; documents</div>
+          </div>
+        </div>
+        <div class="depmap-comp-card" data-comp="C6">
+          <div class="depmap-comp-badge" style="background: rgba(168,85,247,0.15); color:#a855f7;">C6</div>
+          <div class="depmap-comp-info">
+            <div class="depmap-comp-name"><i class="fa-solid fa-scroll"></i> Audit Log &amp; Security Monitor</div>
+            <div class="depmap-comp-role">Append-only event log, STRIDE matrix display, non-repudiation &amp; accountability</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE DEPENDENCY GRAPH -->
+      <div class="glass-card" style="margin-bottom: 2rem;">
+        <h3 style="margin-bottom: 0.5rem; display:flex; align-items:center; gap:0.5rem;">
+          <i class="fa-solid fa-diagram-project" style="color:var(--secondary);"></i> Dependency Graph
+          <span style="font-size:0.75rem; color:var(--text-dim); font-weight:400; margin-left:auto;">Arrow direction: dependent → dependency</span>
+        </h3>
+        <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:1.5rem;">Hover over nodes to highlight dependency paths. Arrows show which component relies on another.</p>
+        <div class="dep-graph-wrapper">
+          <svg id="dep-graph-svg" viewBox="0 0 860 420" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto;">
+            <defs>
+              <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+              </marker>
+              <marker id="arrowhead-dim" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#334155" />
+              </marker>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- EDGES (arrows) - drawn before nodes so nodes appear on top -->
+            <!-- C1 → C2 -->
+            <line class="dep-edge" data-from="C1" data-to="C2" x1="215" y1="80" x2="310" y2="195" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C1 → C3 -->
+            <line class="dep-edge" data-from="C1" data-to="C3" x1="270" y1="80" x2="570" y2="60" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C2 → C5 -->
+            <line class="dep-edge" data-from="C2" data-to="C5" x1="330" y1="235" x2="330" y2="330" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C2 → C6 -->
+            <line class="dep-edge" data-from="C2" data-to="C6" x1="380" y1="220" x2="600" y2="330" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C3 → C6 -->
+            <line class="dep-edge" data-from="C3" data-to="C6" x1="640" y1="80" x2="660" y2="330" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C4 → C5 -->
+            <line class="dep-edge" data-from="C4" data-to="C5" x1="160" y1="330" x2="270" y2="360" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+            <!-- C4 → C6 -->
+            <line class="dep-edge" data-from="C4" data-to="C6" x1="200" y1="355" x2="595" y2="365" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arrowhead)" opacity="0.7"/>
+
+            <!-- NODES -->
+            <!-- C1: Student Portal - top center -->
+            <g class="dep-node" id="node-C1" data-comp="C1" transform="translate(150, 40)">
+              <rect rx="10" ry="10" width="140" height="48" fill="rgba(6,182,212,0.12)" stroke="#06b6d4" stroke-width="1.5"/>
+              <text x="70" y="18" text-anchor="middle" fill="#06b6d4" font-size="11" font-weight="700" font-family="Inter, sans-serif">C1</text>
+              <text x="70" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Student Portal</text>
+              <text x="70" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">UI / SPA Layer</text>
+            </g>
+
+            <!-- C2: Scholarship Search - middle left -->
+            <g class="dep-node" id="node-C2" data-comp="C2" transform="translate(248, 188)">
+              <rect rx="10" ry="10" width="160" height="48" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="80" y="18" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700" font-family="Inter, sans-serif">C2</text>
+              <text x="80" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Scholarship Search</text>
+              <text x="80" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Filter &amp; Card Renderer</text>
+            </g>
+
+            <!-- C3: Auth & RBAC - top right -->
+            <g class="dep-node" id="node-C3" data-comp="C3" transform="translate(560, 35)">
+              <rect rx="10" ry="10" width="160" height="48" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="1.5"/>
+              <text x="80" y="18" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="700" font-family="Inter, sans-serif">C3</text>
+              <text x="80" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Auth &amp; RBAC Service</text>
+              <text x="80" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Login / Role Control</text>
+            </g>
+
+            <!-- C4: Eligibility Engine - bottom left -->
+            <g class="dep-node" id="node-C4" data-comp="C4" transform="translate(60, 330)">
+              <rect rx="10" ry="10" width="155" height="48" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+              <text x="77" y="18" text-anchor="middle" fill="#3b82f6" font-size="11" font-weight="700" font-family="Inter, sans-serif">C4</text>
+              <text x="77" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Eligibility Engine</text>
+              <text x="77" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Rule-Based Evaluator</text>
+            </g>
+
+            <!-- C5: Scholarship DB - bottom center -->
+            <g class="dep-node" id="node-C5" data-comp="C5" transform="translate(268, 335)">
+              <rect rx="10" ry="10" width="150" height="48" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+              <text x="75" y="18" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700" font-family="Inter, sans-serif">C5</text>
+              <text x="75" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Scholarship Database</text>
+              <text x="75" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Data Module (Leaf)</text>
+            </g>
+
+            <!-- C6: Audit Log - bottom right -->
+            <g class="dep-node" id="node-C6" data-comp="C6" transform="translate(590, 335)">
+              <rect rx="10" ry="10" width="165" height="48" fill="rgba(168,85,247,0.12)" stroke="#a855f7" stroke-width="1.5"/>
+              <text x="82" y="18" text-anchor="middle" fill="#a855f7" font-size="11" font-weight="700" font-family="Inter, sans-serif">C6</text>
+              <text x="82" y="33" text-anchor="middle" fill="#e2e8f0" font-size="10" font-family="Inter, sans-serif">Audit Log Monitor</text>
+              <text x="82" y="44" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter, sans-serif">Security Monitor (Leaf)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- DEPENDENCY MATRIX -->
+      <div class="glass-card" style="margin-bottom: 2rem; overflow-x: auto;">
+        <h3 style="margin-bottom: 1rem; display:flex; align-items:center; gap:0.5rem;">
+          <i class="fa-solid fa-table-cells" style="color:var(--secondary);"></i> Dependency Matrix
+          <span style="font-size:0.75rem; font-weight:400; color:var(--text-dim); margin-left:auto;">1 = dependency exists &nbsp;|&nbsp; 0 = no dependency</span>
+        </h3>
+        <table class="dep-matrix-table">
+          <thead>
+            <tr>
+              <th class="dep-matrix-corner">Row → / Col ↓</th>
+              <th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="dep-matrix-label">C1 — Student Portal</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-one" title="C1 depends on C2">1</td>
+              <td class="dep-cell dep-one" title="C1 depends on C3">1</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C2 — Scholarship Search</td>
+              <td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-one" title="C2 depends on C5">1</td>
+              <td class="dep-cell dep-one" title="C2 depends on C6">1</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C3 — Auth &amp; RBAC</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-one" title="C3 depends on C6">1</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C4 — Eligibility Engine</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-one" title="C4 depends on C5">1</td>
+              <td class="dep-cell dep-one" title="C4 depends on C6">1</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C5 — Scholarship DB</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+              <td class="dep-cell dep-zero">0</td>
+            </tr>
+            <tr><td class="dep-matrix-label">C6 — Audit Log</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td><td class="dep-cell dep-zero">0</td>
+              <td class="dep-cell dep-diag">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- FAILURE ANALYSIS CARDS -->
+      <h3 style="font-size:1.1rem; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+        <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i> Failure Scenario Analysis
+      </h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:2rem;">
+        <!-- Scenario 1 -->
+        <div class="glass-card failure-scenario-card" style="border-left:3px solid #10b981;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+            <div class="depmap-comp-badge" style="background:rgba(16,185,129,0.15); color:#10b981; flex-shrink:0;">C5</div>
+            <div>
+              <div style="font-weight:600; font-size:0.95rem;">Scholarship Database Fails</div>
+              <div style="font-size:0.75rem; color:var(--text-dim);">Critical data source outage</div>
+            </div>
+          </div>
+          <div class="failure-impact-list">
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C2 Search Module</strong> — No scholarship data to display. Listing becomes empty.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C4 Eligibility Engine</strong> — No rule sets available. Cannot compute ELIGIBLE/NOT ELIGIBLE.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#f59e0b;"></span>
+              <span><strong>C1 Student Portal</strong> — Indirectly degraded. Core portal view becomes non-functional.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#10b981;"></span>
+              <span><strong>C3 Auth &amp; C6 Audit</strong> — Fully operational. No dependency on C5.</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem; padding:0.75rem; background:rgba(16,185,129,0.08); border-radius:var(--radius-sm); font-size:0.8rem;">
+            <strong style="color:#10b981;"><i class="fa-solid fa-shield-check"></i> Strategy:</strong> Cache data in localStorage on load; show stale-data banner if primary source unavailable.
+          </div>
+        </div>
+
+        <!-- Scenario 2 -->
+        <div class="glass-card failure-scenario-card" style="border-left:3px solid #a855f7;">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1rem;">
+            <div class="depmap-comp-badge" style="background:rgba(168,85,247,0.15); color:#a855f7; flex-shrink:0;">C6</div>
+            <div>
+              <div style="font-weight:600; font-size:0.95rem;">Audit Log Monitor Fails</div>
+              <div style="font-size:0.75rem; color:var(--text-dim);">Security accountability outage</div>
+            </div>
+          </div>
+          <div class="failure-impact-list">
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C3 Auth Service</strong> — Auth events silently dropped. No non-repudiation for login/logout.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C2 Search Module</strong> — Filter actions unlogged. Accountability for data access lost.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#ef4444;"></span>
+              <span><strong>C4 Eligibility Engine</strong> — Evaluation results unaudited. Compliance broken.</span>
+            </div>
+            <div class="failure-impact-item">
+              <span class="impact-dot" style="background:#10b981;"></span>
+              <span><strong>C5 Database &amp; Core Functions</strong> — Fully operational. Scholarship browsing continues.</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem; padding:0.75rem; background:rgba(168,85,247,0.08); border-radius:var(--radius-sm); font-size:0.8rem;">
+            <strong style="color:#a855f7;"><i class="fa-solid fa-shield-check"></i> Strategy:</strong> Queue audit events in localStorage; replay to audit service once recovered. Alert admin immediately.
+          </div>
+        </div>
+      </div>
+
+      <!-- CRITICAL COMPONENT HIGHLIGHT -->
+      <div class="glass-card" style="border: 1px solid rgba(16,185,129,0.35); background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(6,182,212,0.06)); margin-bottom:2rem;">
+        <div style="display:flex; align-items:flex-start; gap:1.25rem;">
+          <div style="font-size:2.5rem; color:#10b981; padding-top:0.15rem;"><i class="fa-solid fa-crown"></i></div>
+          <div>
+            <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:#10b981; margin-bottom:0.25rem;">Most Critical Component</div>
+            <h3 style="font-size:1.15rem; margin-bottom:0.5rem;">C5 — Scholarship Database</h3>
+            <p style="font-size:0.875rem; color:var(--text-secondary);">C5 is the <strong>single source of truth</strong> for all scholarship data. While only 2 components directly depend on it (C2, C4), those 2 components deliver the <em>entire core value</em> of ScholarAssist. Without C5, the platform's primary purpose — connecting students with scholarships and evaluating their eligibility — becomes completely non-functional, making it the highest-risk failure point despite appearing to be a simple data file.</p>
+            <div style="display:flex; gap:1rem; margin-top:0.85rem; flex-wrap:wrap;">
+              <span style="background:rgba(245,158,11,0.12); color:#f59e0b; padding:0.25rem 0.75rem; border-radius:20px; font-size:0.78rem; border:1px solid rgba(245,158,11,0.3);"><i class="fa-solid fa-arrow-right"></i> 2 direct dependents</span>
+              <span style="background:rgba(6,182,212,0.12); color:#06b6d4; padding:0.25rem 0.75rem; border-radius:20px; font-size:0.78rem; border:1px solid rgba(6,182,212,0.3);"><i class="fa-solid fa-link-slash"></i> Leaf node — zero outgoing deps</span>
+              <span style="background:rgba(239,68,68,0.12); color:#ef4444; padding:0.25rem 0.75rem; border-radius:20px; font-size:0.78rem; border:1px solid rgba(239,68,68,0.3);"><i class="fa-solid fa-triangle-exclamation"></i> Core function risk</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINAL REFLECTION -->
+      <div class="glass-card" style="background: linear-gradient(135deg, rgba(6,182,212,0.06), rgba(168,85,247,0.06));">
+        <h3 style="margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
+          <i class="fa-solid fa-lightbulb" style="color:#f59e0b;"></i> Final Reflection
+        </h3>
+        <p style="font-size:0.9rem; line-height:1.7; color:var(--text-secondary);">
+          Dependency mapping has revealed that ScholarAssist's architecture is <strong>hub-and-spoke in nature</strong> — two foundational leaf nodes (C5: Scholarship Database and C6: Audit Log) underpin the majority of the system's functionality, creating concentrated points of failure risk. This analysis made clear that a failure in C5 would silently destroy the application's core value despite appearing to be a &ldquo;simple data file,&rdquo; reinforcing why <strong>data layer resilience</strong> (caching, fallback, monitoring) must be a first-class security and reliability concern. From a security perspective, the dependency on C6 for accountability across three components (C2, C3, C4) demonstrates that the audit log is a <strong>critical security control boundary</strong> whose availability directly determines the system's compliance posture and ability to detect and attribute malicious activity.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       MODAL DIALOGS
+       ========================================================================== -->
+
+  <!-- Application Submission Modal -->
+  <div id="application-modal" class="modal-overlay">
+    <div class="modal-box">
+      <button class="modal-close-btn" onclick="closeModal('application-modal')">&times;</button>
+      <div style="margin-bottom: 1.5rem;">
+        <span class="scholarship-tag">Application Submission</span>
+        <h2 id="modal-scholarship-title" style="font-size: 1.5rem; margin-top: 0.4rem;">Scholarship Application</h2>
+        <p id="modal-scholarship-desc" style="font-size: 0.9rem;">Scholarship Assistance Program</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="modal-applicant-name">Applicant Name</label>
+        <input type="text" class="form-input" id="modal-applicant-name" readonly style="background: rgba(255,255,255,0.05);">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="modal-applicant-cnic">Your CNIC / B-Form Number</label>
+        <input type="text" class="form-input" id="modal-applicant-cnic" readonly style="background: rgba(255,255,255,0.05);">
+      </div>
+
+      <!-- File Upload Sandbox Section -->
+      <div class="form-group">
+        <label class="form-label">Attach Verified Required Documents</label>
+        <p style="font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.5rem;">
+          <i class="fa-solid fa-shield-cat"></i> SSD File Upload Sandbox: Allowed extensions: <strong>.PDF, .PNG, .JPG</strong>. Executable files (.exe, .sh, .php, .js) will trigger security alerts.
+        </p>
+
+        <div class="file-upload-zone" id="document-drop-zone">
+          <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+          <h4>Click to browse or drop document here</h4>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">Maximum file size limit: 5 MB per document</p>
+          <input type="file" id="file-upload-input" style="display: none;" accept=".pdf,.png,.jpg,.jpeg">
+        </div>
+
+        <div id="uploaded-files-container" class="uploaded-files-list"></div>
+      </div>
+
+      <div style="margin-top: 1.75rem; display: flex; justify-content: flex-end; gap: 1rem;">
+        <button class="btn btn-secondary" onclick="closeModal('application-modal')">Cancel</button>
+        <button class="btn btn-primary" id="submit-application-btn">
+          <i class="fa-solid fa-paper-plane"></i> Submit Application
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="logo" style="margin-bottom: 1rem;">
+            <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="logo-text">Scholar<span>Assist</span></div>
+          </div>
+          <p style="font-size: 0.875rem; max-width: 350px;">
+            Scholarship Assistance Management System developed as a Secure Software Development (SSD) course project incorporating defense-in-depth principles.
+          </p>
+        </div>
+
+        <div>
+          <h4 style="font-size: 0.95rem; margin-bottom: 1rem;">Quick Navigation</h4>
+          <ul style="list-style: none; font-size: 0.875rem; display: flex; flex-direction: column; gap: 0.5rem;">
+            <li><a href="#home" data-target-view="home-view">Project Overview</a></li>
+            <li><a href="#portal" data-target-view="portal-view">Find Scholarships</a></li>
+            <li><a href="#login" data-target-view="login-view">Secure Login</a></li>
+            <li><a href="#audit" data-target-view="audit-view">Security Audit Stream</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="font-size: 0.95rem; margin-bottom: 1rem;">Security Topics</h4>
+          <ul style="list-style: none; font-size: 0.875rem; display: flex; flex-direction: column; gap: 0.5rem; color: var(--text-dim);">
+            <li>Least Privilege RBAC</li>
+            <li>Rule Eligibility Engine</li>
+            <li>Security Audit Events</li>
+            <li>File Extension Sandbox</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="font-size: 0.95rem; margin-bottom: 1rem;">Course Details</h4>
+          <p style="font-size: 0.85rem; color: var(--text-dim);">
+            <strong>Course:</strong> Secure Security Design (SSD)<br>
+            <strong>Project:</strong> ScholarAssist<br>
+            <strong>Stack:</strong> HTML5 / Custom CSS3 / Vanilla JS
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 ScholarAssist System. Built for Secure Software Development (SSD) Course.</div>
+        <div>Designed with Security-Aware Development Principles</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
