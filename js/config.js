@@ -1,0 +1,1 @@
+window.SCHOLARASSIST_API_BASE = '';
