@@ -106,19 +106,13 @@ The backend validates these credentials and issues a JWT on success. Protected r
 
 ## 🌐 Public Deployment & Hosting Instructions
 
-### Option 1: GitHub Pages (Recommended)
-1. Push this repository to GitHub:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial ScholarAssist Prototype"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/ScholarAssist.git
-   git push -u origin main
-   ```
-2. On GitHub, navigate to **Settings** $\rightarrow$ **Pages**.
-3. Under **Source**, choose `GitHub Actions` or select the `main` branch.
-4. Your site will be live at `https://YOUR_USERNAME.github.io/ScholarAssist/`.
+### GitHub Pages
+
+The `Deploy ScholarAssist to GitHub Pages` workflow publishes the repository on every push to `main`. For this repository, the site URL is:
+
+`https://Abubakar-netizen.github.io/scholarassist/`
+
+GitHub Pages serves static files only. Scholarship browsing uses the bundled catalog, but sign-in, registration, application storage, and officer review require the Node API to be deployed separately. Set `window.SCHOLARASSIST_API_BASE` in `js/config.js` to the HTTPS API origin (for example, `https://your-service.example.com`) and configure that server's CORS allowlist for the Pages origin before relying on those features.
 
 ### Option 2: Vercel (1-Click Hosting)
 1. Install Vercel CLI or import repository at [vercel.com](https://vercel.com).
