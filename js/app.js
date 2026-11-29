@@ -5,6 +5,7 @@
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const apiBaseUrl = String(window.SCHOLARASSIST_API_BASE || '').trim().replace(/\/+$/, '');
   // Application State
   const state = {
     currentView: 'home-view',
@@ -85,11 +86,6 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('Log out before signing in with another account.', 'info');
       viewId = 'portal-view';
     }
-    if (viewId === 'portal-view' && !state.user) {
-      showToast('Sign in to access the role-specific portal.', 'warning');
-      viewId = 'login-view';
-    }
-
     viewSections.forEach(section => {
       section.classList.remove('active');
     });
@@ -159,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isOfficer = Boolean(state.user && state.user.role === 'OFFICER');
     const roleData = state.user ? USER_ROLES[state.user.role] : null;
 
-    if (studentDashboard) studentDashboard.hidden = !isStudent;
+    if (studentDashboard) studentDashboard.hidden = !isStudent && Boolean(state.user);
     if (officerDashboard) officerDashboard.hidden = !isOfficer;
     if (logoutButton) logoutButton.hidden = !state.user;
     if (loginNavButton) loginNavButton.hidden = Boolean(state.user);
@@ -172,6 +168,36 @@ document.addEventListener('DOMContentLoaded', () => {
     if (studentNameDisplay) studentNameDisplay.textContent = isStudent ? state.user.name : '';
     if (studentEmailDisplay) studentEmailDisplay.textContent = isStudent ? state.user.email : '';
     if (studentCnicDisplay) studentCnicDisplay.textContent = isStudent ? state.user.cnic : '';
+    const portalTitle = document.getElementById('portal-dashboard-title');
+    if (portalTitle) portalTitle.textContent = isStudent ? 'Student Dashboard' : 'Scholarship Catalog';
+    const portalDescription = document.getElementById('portal-dashboard-description');
+    if (portalDescription) {
+      portalDescription.textContent = isStudent
+        ? 'Discover grants, check your eligibility, submit applications, and track decisions.'
+        : 'Browse and filter available scholarship opportunities. Sign in to apply and track applications.';
+    }
+    const profileCard = document.getElementById('student-profile-card');
+    if (profileCard) profileCard.hidden = !isStudent;
+    const eligibilityWidget = document.getElementById('eligibility-widget');
+    if (eligibilityWidget) eligibilityWidget.hidden = !isStudent;
+    const applicationTabs = document.getElementById('application-module-tabs');
+    const applicationPanel = document.getElementById('module-application');
+    const trackerTab = document.querySelector('[data-module-tab="module-tracker"]');
+    const trackerPanel = document.getElementById('module-tracker');
+    if (applicationTabs) applicationTabs.hidden = !isStudent;
+    if (applicationPanel) applicationPanel.hidden = !isStudent;
+    if (trackerPanel) trackerPanel.classList.toggle('active', !isStudent);
+    if (trackerTab) trackerTab.classList.toggle('active', !isStudent);
+    const myApplicationsButton = document.getElementById('my-applications-tab');
+    if (myApplicationsButton) myApplicationsButton.hidden = !isStudent;
+    const myApplicationsSection = document.getElementById('my-apps-section');
+    if (myApplicationsSection) myApplicationsSection.hidden = !isStudent;
+    const backendStatus = document.getElementById('backend-auth-status');
+    if (backendStatus) {
+      backendStatus.textContent = apiBaseUrl
+        ? 'Account, application, and review features connect to the configured ScholarAssist API.'
+        : 'Scholarship browsing is available. Sign-in, account creation, and applications need a separately hosted API; GitHub Pages only hosts static files.';
+    }
 
     renderMyApplications();
     renderReviewApplications();
@@ -411,6 +437,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function apiRequest(path, options = {}) {
+    if (!apiBaseUrl) {
+      throw new Error('Secure account services are not configured for this public site. Scholarship browsing is available; sign-in and applications require the backend service.');
+    }
     const token = sessionStorage.getItem('scholarassist_token');
     const headers = { ...(options.headers || {}) };
 
@@ -422,7 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
       headers['Content-Type'] = 'application/json';
     }
 
-    const response = await fetch(path, {
+    const response = await fetch(`${apiBaseUrl}${path}`, {
       ...options,
       headers
     });
@@ -444,6 +473,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadScholarshipsFromApi() {
+    if (!apiBaseUrl) {
+      state.filteredScholarships = [...SCHOLARSHIPS_DATA];
+      renderScholarships(state.filteredScholarships);
+      renderActivityTracker();
+      populateApplicationScholarshipOptions();
+      return;
+    }
     try {
       const scholarships = await apiRequest('/api/scholarships');
       SCHOLARSHIPS_DATA.splice(0, SCHOLARSHIPS_DATA.length, ...scholarships);
@@ -503,6 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadCurrentUserSession() {
+    if (!apiBaseUrl) return;
     const token = sessionStorage.getItem('scholarassist_token');
     if (!token) return;
 
