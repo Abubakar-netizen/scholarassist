@@ -264,7 +264,8 @@
           <div class="security-alert-box">
             <i class="fa-solid fa-shield-cat"></i>
             <div>
-              <strong>Backend Authentication:</strong> ScholarAssist verifies credentials on the server, issues a JWT after successful login, and enforces role-based access for protected endpoints.
+            <strong>Portal availability:</strong>
+            <span id="backend-auth-status">Scholarship browsing is available. Account and application features require a separately hosted API service.</span>
             </div>
           </div>
         </div>
@@ -278,8 +279,8 @@
       <div id="student-dashboard" class="role-dashboard" hidden>
       <div class="portal-header">
         <div>
-          <h2>Student Dashboard</h2>
-          <p>Discover grants, check your eligibility, submit applications, and track decisions.</p>
+          <h2 id="portal-dashboard-title">Student Dashboard</h2>
+          <p id="portal-dashboard-description">Discover grants, check your eligibility, submit applications, and track decisions.</p>
         </div>
         <div style="display: flex; gap: 0.75rem;">
           <button class="btn btn-secondary btn-sm" id="my-applications-tab" onclick="document.getElementById('my-apps-section').scrollIntoView({behavior:'smooth'})">
@@ -288,7 +289,7 @@
         </div>
       </div>
 
-      <div class="student-profile-card">
+      <div class="student-profile-card" id="student-profile-card">
         <div>
           <span class="section-tag">Signed-in student</span>
           <h3 id="student-name-display"></h3>
@@ -300,7 +301,7 @@
         </div>
       </div>
 
-      <div class="module-tabs" aria-label="Application module navigation">
+      <div class="module-tabs" id="application-module-tabs" aria-label="Application module navigation">
         <button class="module-tab active" type="button" data-module-tab="module-application">
           <i class="fa-solid fa-file-circle-check"></i> Module 1: Application Intake
         </button>
@@ -387,7 +388,7 @@
       </div>
 
       <!-- DYNAMIC RULE-BASED ELIGIBILITY ENGINE WIDGET -->
-      <div class="eligibility-widget">
+      <div class="eligibility-widget" id="eligibility-widget">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
           <h3 style="font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem;">
             <i class="fa-solid fa-calculator" style="color: var(--secondary);"></i> Interactive Rule-Based Eligibility Calculator
@@ -976,6 +977,7 @@
   <!-- Application JavaScript Modules -->
   <script src="js/data.js"></script>
   <script src="js/security.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
