@@ -2,6 +2,8 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const wsesModule = require('../js/wses');
+const { signToken } = require('../src/auth');
 
 const baseUrl = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 const securityContext = vm.createContext({ window: {}, INITIAL_AUDIT_LOGS: [] });
@@ -20,6 +22,31 @@ async function request(path, options = {}) {
 }
 
 async function main() {
+  assert.strictEqual(wsesModule.calculateComponentScore({ severity: 10, occurrence: 10, detection: 10 }), 10);
+  assert.strictEqual(wsesModule.calculateComponentScore({ severity: 1, occurrence: 1, detection: 1 }), 1);
+  assert.strictEqual(wsesModule.calculateComponentScore({ severity: 10, occurrence: 1, detection: 1 }), 5.5);
+  assert.strictEqual(wsesModule.calculateComponentScore({ severity: 1, occurrence: 10, detection: 1 }), 3.7);
+  assert.strictEqual(wsesModule.calculateComponentScore({ severity: 1, occurrence: 1, detection: 10 }), 2.8);
+  assert.strictEqual(wsesModule.getRiskLevel(2), 'Very Low');
+  assert.strictEqual(wsesModule.getRiskLevel(2.4), 'Very Low');
+  assert.strictEqual(wsesModule.getRiskLevel(2.5), 'Low');
+  assert.strictEqual(wsesModule.getRiskLevel(4), 'Low');
+  assert.strictEqual(wsesModule.getRiskLevel(4.4), 'Low');
+  assert.strictEqual(wsesModule.getRiskLevel(4.5), 'Moderate');
+  assert.strictEqual(wsesModule.getRiskLevel(6), 'Moderate');
+  assert.strictEqual(wsesModule.getRiskLevel(6.4), 'Moderate');
+  assert.strictEqual(wsesModule.getRiskLevel(6.5), 'High');
+  assert.strictEqual(wsesModule.getRiskLevel(8), 'High');
+  assert.strictEqual(wsesModule.getRiskLevel(8.4), 'High');
+  assert.strictEqual(wsesModule.getRiskLevel(8.5), 'Critical');
+  assert.strictEqual(wsesModule.getRiskLevel(10), 'Critical');
+  assert.throws(() => wsesModule.calculateComponentScore({ severity: 11, occurrence: 1, detection: 1 }), RangeError);
+  const componentRanking = wsesModule.rankComponents(wsesModule.COMPONENTS);
+  assert.strictEqual(componentRanking[0].id, 'C6');
+  assert.deepStrictEqual(componentRanking.map(component => component.rank), [1, 2, 3, 4, 5, 6]);
+  assert.strictEqual(wsesModule.calculateOverallScore(componentRanking), 6.1);
+  assert.strictEqual(wsesModule.getRiskLevel(wsesModule.calculateOverallScore(componentRanking)), 'Moderate');
+
   const health = await request('/api/health');
   assert.strictEqual(health.status, 200);
 
@@ -84,6 +111,8 @@ async function main() {
   const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const appJavaScript = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
   assert.strictEqual(/\bon[a-z]+\s*=/i.test(indexHtml + appJavaScript), false);
+  assert.strictEqual(/\b(?:sessionStorage|localStorage)\b/.test(appJavaScript), false);
+  assert.ok(indexHtml.includes('js/wses.js'));
 
   const databaseFile = await request('/data/scholarassist.db');
   assert.strictEqual(databaseFile.status, 404);
@@ -173,6 +202,28 @@ async function main() {
     assert.strictEqual(application.body.scholarshipTitle, 'HEC Needs-Based Scholarship 2026');
 
     const documentPath = `/api/applications/${createdApplicationId}/documents/${createdDocumentId}`;
+    const otherStudentToken = signToken({
+      id: -1,
+      email: 'another-student@university.edu.pk',
+      name: 'Another Student',
+      role: 'STUDENT'
+    });
+    const otherStudentApplication = await request(`/api/applications/${createdApplicationId}`, {
+      headers: { Authorization: `Bearer ${otherStudentToken}` }
+    });
+    assert.strictEqual(otherStudentApplication.status, 403);
+
+    const otherStudentDocument = await request(documentPath, {
+      headers: { Authorization: `Bearer ${otherStudentToken}` }
+    });
+    assert.strictEqual(otherStudentDocument.status, 403);
+
+    const otherStudentDelete = await request(`/api/applications/${createdApplicationId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${otherStudentToken}` }
+    });
+    assert.strictEqual(otherStudentDelete.status, 403);
+
     const unauthenticatedDocument = await request(documentPath);
     assert.strictEqual(unauthenticatedDocument.status, 401);
 
@@ -222,40 +273,58 @@ async function main() {
     }
   }
 
+  const logout = await request('/api/auth/logout', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${studentToken}` }
+  });
+  assert.strictEqual(logout.status, 200);
+
+  const revokedTokenRequest = await request('/api/applications/my', {
+    headers: { Authorization: `Bearer ${studentToken}` }
+  });
+  assert.strictEqual(revokedTokenRequest.status, 401);
+
+  const cases = [
+    'WSES formula, risk bands, validation, ranking, and overall aggregation',
+    'Protected route without token',
+    'Protected route with invalid JWT',
+    'Student blocked from officer route',
+    'Unknown application returns 404',
+    'SQL-injection-shaped login input is rejected',
+    'Oversized profile name is rejected',
+    'Student login succeeds',
+    'Officer login succeeds',
+    'Health endpoint responds',
+    'Scholarship catalog loads',
+    'Frontend assets are served',
+    'Frontend uses no inline event handlers',
+    'JWT is kept in memory rather than browser storage',
+    'WSES dashboard loads the scoring module',
+    'Database file is not publicly served',
+    'Package manifest is not publicly served',
+    'Eligibility requires CGPA and income',
+    'Eligibility rejects out-of-range CGPA',
+    'Eligibility applies the selected field of study',
+    'Allowed documents pass the upload checks',
+    'Blocked compound file extensions are rejected',
+    'Zero values survive HTML escaping',
+    'Server rejects disguised and mismatched document uploads',
+    'Uploads larger than 5 MB are rejected',
+    "Students cannot read, download, or delete another student's application",
+    'Attachments persist and can be downloaded by applicants and officers',
+    'Deleting an application removes attachment access',
+    'Applicant name comes from the authenticated account',
+    'Application title comes from the scholarship record',
+    'New applications enter officer review',
+    'Officer can update application status',
+    'Student can track and delete their own application',
+    'Logout revokes the JWT on the server'
+  ];
+
   console.log(JSON.stringify({
-    passed: 29,
+    passed: cases.length,
     failed: 0,
-    cases: [
-      'Protected route without token',
-      'Protected route with invalid JWT',
-      'Student blocked from officer route',
-      'Unknown application returns 404',
-      'SQL-injection-shaped login input is rejected',
-      'Oversized profile name is rejected',
-      'Student login succeeds',
-      'Officer login succeeds',
-      'Health endpoint responds',
-      'Scholarship catalog loads',
-      'Frontend assets are served',
-      'Frontend uses no inline event handlers',
-      'Database file is not publicly served',
-      'Package manifest is not publicly served',
-      'Eligibility requires CGPA and income',
-      'Eligibility rejects out-of-range CGPA',
-      'Eligibility applies the selected field of study',
-      'Allowed documents pass the upload checks',
-      'Blocked compound file extensions are rejected',
-      'Zero values survive HTML escaping',
-      'Server rejects disguised and mismatched document uploads',
-      'Uploads larger than 5 MB are rejected',
-      'Attachments persist and can be downloaded by applicants and officers',
-      'Deleting an application removes attachment access',
-      'Applicant name comes from the authenticated account',
-      'Application title comes from the scholarship record',
-      'New applications enter officer review',
-      'Officer can update application status',
-      'Student can track and delete their own application'
-    ]
+    cases
   }, null, 2));
 }
 

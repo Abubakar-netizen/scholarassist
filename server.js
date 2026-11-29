@@ -4,7 +4,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { initializeDatabase } = require('./src/db');
-const { authenticate, signToken } = require('./src/auth');
+const { createAuthenticateMiddleware, signToken } = require('./src/auth');
 const createScholarshipsRouter = require('./src/routes/scholarships');
 const createApplicationsRouter = require('./src/routes/applications');
 const { port, corsOrigin, env } = require('./src/config');
@@ -35,6 +35,7 @@ app.use('/api/auth', authLimiter);
 
 async function startServer() {
   const db = await initializeDatabase();
+  const authenticate = createAuthenticateMiddleware(db);
 
   app.use('/api/scholarships', createScholarshipsRouter(db));
   app.use('/api/applications', createApplicationsRouter(db));
@@ -181,6 +182,21 @@ async function startServer() {
     } catch (error) {
       console.error('Login error:', error);
       return res.status(500).json({ message: 'Unable to authenticate user.' });
+    }
+  });
+
+  app.post('/api/auth/logout', authenticate, async (req, res) => {
+    try {
+      const currentTime = Math.floor(Date.now() / 1000);
+      await db.run('DELETE FROM revoked_tokens WHERE expires_at <= ?', [currentTime]);
+      await db.run(
+        'INSERT OR IGNORE INTO revoked_tokens (jti, expires_at) VALUES (?, ?)',
+        [req.user.jti, req.user.exp]
+      );
+      return res.json({ message: 'Session revoked successfully.' });
+    } catch (error) {
+      console.error('Logout revocation error:', error);
+      return res.status(500).json({ message: 'Unable to revoke the active session.' });
     }
   });
 

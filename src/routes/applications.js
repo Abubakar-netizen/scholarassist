@@ -2,7 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const multer = require('multer');
 const path = require('path');
-const { authenticate, requireRole } = require('../auth');
+const { createAuthenticateMiddleware, requireRole } = require('../auth');
 
 const VALID_STATUSES = ['Under Review', 'Approved', 'Rejected', 'Pending', 'Eligible'];
 const MAX_DOCUMENTS = 5;
@@ -91,6 +91,7 @@ async function buildApplicationRecord(db, row) {
 
 module.exports = function createApplicationsRouter(db) {
   const router = express.Router();
+  const authenticate = createAuthenticateMiddleware(db);
   router.use(authenticate);
 
   router.post('/', requireRole('STUDENT'), receiveDocuments, async (req, res) => {

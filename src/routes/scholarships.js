@@ -1,5 +1,5 @@
 const express = require('express');
-const { authenticate, requireRole } = require('../auth');
+const { createAuthenticateMiddleware, requireRole } = require('../auth');
 
 function normalizeScholarship(row) {
   return {
@@ -38,6 +38,7 @@ function matchesDiscipline(fieldOfStudy, discipline) {
 
 module.exports = function createScholarshipsRouter(db) {
   const router = express.Router();
+  const authenticate = createAuthenticateMiddleware(db);
   router.post('/', authenticate, requireRole('OFFICER'), async (req, res) => {
     try {
       const required = ['id','title','organization','category','degreeLevel','fieldOfStudy','minCGPA','maxIncomeLimit','amount','deadline','description','requiredDocuments','eligibleProvinces'];

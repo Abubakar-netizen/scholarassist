@@ -11,6 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
     currentView: 'home-view',
     currentRole: 'GUEST',
     user: null,
+    accessToken: null,
+    wsesComponents: WSESModule.COMPONENTS.map(component => ({ ...component })),
     uploadedDocuments: [],
     activity3Submissions: [],
     myApplications: [
@@ -63,6 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Audit Logs Container
   const auditLogsContainer = document.getElementById('audit-logs-list');
+  const wsesComponentsBody = document.getElementById('wses-components-body');
+  const wsesOverallScore = document.getElementById('wses-overall-score');
+  const wsesOverallRisk = document.getElementById('wses-overall-risk');
 
   // Activity 3 module elements
   const moduleTabs = document.querySelectorAll('.module-tab');
@@ -227,7 +232,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (logoutButton) {
     logoutButton.addEventListener('click', () => {
-      sessionStorage.removeItem('scholarassist_token');
+      const activeToken = state.accessToken;
+      const logoutRequest = activeToken && apiBaseUrl
+        ? fetch(`${apiBaseUrl}/api/auth/logout`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${activeToken}` }
+        })
+        : null;
+      state.accessToken = null;
       state.user = null;
       state.currentRole = 'GUEST';
       state.uploadedDocuments = [];
@@ -270,7 +282,22 @@ document.addEventListener('DOMContentLoaded', () => {
       renderUploadedDocuments();
       renderRoleDashboard();
       navigateTo('login-view');
-      showToast('You have been logged out. The active session has been cleared.', 'info');
+      if (logoutRequest) {
+        logoutRequest.then(async response => {
+          if (!response.ok) {
+            const text = await response.text();
+            let payload = null;
+            try { payload = text ? JSON.parse(text) : null; } catch { payload = null; }
+            throw new Error(payload?.message || `Server logout failed with status ${response.status}.`);
+          }
+          showToast('You have been logged out and the server token has been revoked.', 'info');
+        }).catch(error => {
+          console.error('Server logout failed:', error);
+          showToast(`Local sign-out succeeded, but server revocation could not be confirmed. A copied token may remain valid until expiry: ${error.message}`, 'warning');
+        });
+      } else {
+        showToast('You have been logged out. The local session has been cleared.', 'info');
+      }
       SecurityModule.logEvent({
         actor: 'guest_visitor',
         role: 'GUEST',
@@ -475,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!apiBaseUrl) {
       throw new Error('Secure account services are not configured for this public site. Scholarship browsing is available; sign-in and applications require the backend service.');
     }
-    const token = sessionStorage.getItem('scholarassist_token');
+    const token = state.accessToken;
     const headers = { ...(options.headers || {}) };
 
     if (token) {
@@ -573,39 +600,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function loadCurrentUserSession() {
-    if (!apiBaseUrl) return;
-    const token = sessionStorage.getItem('scholarassist_token');
-    if (!token) return;
-
-    try {
-      const response = await apiRequest('/api/auth/profile');
-      state.user = response.user;
-      state.currentRole = response.user.role;
-
-      if (response.user.role === 'STUDENT') {
-        inputEligCgpa.value = response.user.cgpa ?? '';
-        inputEligIncome.value = response.user.income ?? '';
-        inputEligProvince.value = response.user.province ?? 'Punjab';
-        inputEligDiscipline.value = response.user.discipline ?? 'Computer Science';
-      }
-
-      renderRoleDashboard();
-      if (response.user.role === 'STUDENT') {
-        evaluateEligibilityEngine();
-      }
-      await loadUserDashboardData(response.user.role);
-      navigateTo('portal-view');
-    } catch (error) {
-      console.error('Session restore failed:', error);
-      sessionStorage.removeItem('scholarassist_token');
-    }
-  }
-
   renderActivitySubmissions();
   renderActivityTracker();
   loadScholarshipsFromApi();
-  loadCurrentUserSession();
 
   /* ==========================================================================
      3. Scholarship Search & Real-Time Filtering
@@ -881,7 +878,7 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({ email, password: pass })
         });
 
-        sessionStorage.setItem('scholarassist_token', payload.token);
+        state.accessToken = payload.token;
         state.user = payload.user;
         state.currentRole = payload.user.role;
 
@@ -1179,7 +1176,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function downloadApplicationDocument(applicationId, documentId, fileName) {
-    const token = sessionStorage.getItem('scholarassist_token');
+    const token = state.accessToken;
     if (!apiBaseUrl || !token) throw new Error('Sign in before downloading application documents.');
     const response = await fetch(
       `${apiBaseUrl}/api/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(documentId)}`,
@@ -1361,6 +1358,55 @@ document.addEventListener('DOMContentLoaded', () => {
     `).join('');
   };
 
+  function renderWSES() {
+    if (!wsesComponentsBody) return;
+    const rankedComponents = WSESModule.rankComponents(state.wsesComponents);
+    const overallScore = WSESModule.calculateOverallScore(rankedComponents);
+
+    wsesOverallScore.textContent = overallScore.toFixed(1);
+    wsesOverallRisk.textContent = WSESModule.getRiskLevel(overallScore);
+    wsesOverallRisk.className = `wses-risk wses-risk-${WSESModule.getRiskLevel(overallScore).toLowerCase().replace(/\s+/g, '-')}`;
+    wsesComponentsBody.innerHTML = rankedComponents.map(component => {
+      const riskClass = component.riskLevel.toLowerCase().replace(/\s+/g, '-');
+      const ratings = ['severity', 'occurrence', 'detection'].map(rating => `
+        <select data-wses-component="${SecurityModule.sanitizeHTML(component.id)}"
+                data-wses-rating="${rating}"
+                aria-label="${SecurityModule.sanitizeHTML(component.id)} ${rating} rating">
+          ${Array.from({ length: 10 }, (_, index) => index + 1).map(value => `
+            <option value="${value}"${component[rating] === value ? ' selected' : ''}>${value}</option>
+          `).join('')}
+        </select>
+      `);
+
+      return `
+        <tr>
+          <td><strong>#${component.rank}</strong></td>
+          <td><strong>${SecurityModule.sanitizeHTML(component.id)} — ${SecurityModule.sanitizeHTML(component.name)}</strong></td>
+          <td>${ratings[0]}</td>
+          <td>${ratings[1]}</td>
+          <td>${ratings[2]}</td>
+          <td><strong>${component.score.toFixed(1)}</strong></td>
+          <td><span class="wses-risk wses-risk-${riskClass}">${SecurityModule.sanitizeHTML(component.riskLevel)}</span></td>
+          <td>${SecurityModule.sanitizeHTML(component.rationale)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  if (wsesComponentsBody) {
+    wsesComponentsBody.addEventListener('change', event => {
+      const ratingInput = event.target.closest('[data-wses-component][data-wses-rating]');
+      if (!ratingInput) return;
+      const component = state.wsesComponents.find(item => item.id === ratingInput.dataset.wsesComponent);
+      if (!component) {
+        console.error('WSES rating referenced an unknown architecture component.');
+        return;
+      }
+      component[ratingInput.dataset.wsesRating] = Number(ratingInput.value);
+      renderWSES();
+    });
+  }
+
   /* ==========================================================================
      9. Notification Toast Utility
      ========================================================================== */
@@ -1398,4 +1444,5 @@ document.addEventListener('DOMContentLoaded', () => {
   renderRoleDashboard();
   renderUploadedDocuments();
   window.renderAuditLogs();
+  renderWSES();
 });
