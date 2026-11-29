@@ -20,7 +20,7 @@ const SecurityModule = {
    * Prevents XSS by escaping HTML entities in raw input
    */
   sanitizeHTML(str) {
-    if (!str) return '';
+    if (str === null || str === undefined) return '';
     return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -91,11 +91,11 @@ const SecurityModule = {
       return { valid: false, message: 'No file selected.' };
     }
 
-    const name = file.name.toLowerCase();
-    const extension = name.substring(name.lastIndexOf('.'));
+    const name = String(file.name || '').trim().toLowerCase();
+    const extensions = name.match(/\.[a-z0-9]+(?=\.|$)/g) || [];
+    const extension = extensions.length ? extensions[extensions.length - 1] : '';
 
-    // Check for explicit malicious extensions
-    if (this.BLOCKED_EXTENSIONS.includes(extension)) {
+    if (extensions.some(candidate => this.BLOCKED_EXTENSIONS.includes(candidate))) {
       this.logEvent({
         actor: 'security_sandbox',
         role: 'CLIENT_DEFENSE',

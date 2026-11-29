@@ -19,6 +19,23 @@ function normalizeScholarship(row) {
   };
 }
 
+function normalizeProvince(province) {
+  const normalized = province.trim().toLowerCase();
+  if (normalized === 'khyber pakhtunkhwa') return 'KPK';
+  if (normalized === 'azad jammu & kashmir') return 'AJK';
+  return province.trim();
+}
+
+function matchesDiscipline(fieldOfStudy, discipline) {
+  const field = fieldOfStudy.toLowerCase();
+  const selected = discipline.trim().toLowerCase();
+  if (!selected || field.includes('all disciplines') || field.includes(selected)) return true;
+  if (field.includes('stem') && ['computer science', 'engineering', 'medicine'].includes(selected)) return true;
+  if (field.includes('social sciences') && selected === 'business') return true;
+  if (selected === 'computer science' && /\b(ai|it)\b/.test(field)) return true;
+  return false;
+}
+
 module.exports = function createScholarshipsRouter(db) {
   const router = express.Router();
   router.post('/', authenticate, requireRole('OFFICER'), async (req, res) => {
@@ -57,10 +74,33 @@ module.exports = function createScholarshipsRouter(db) {
 
   router.get('/eligibility', async (req, res) => {
     try {
-      const cgpa = Number(req.query.cgpa || 0);
-      const income = Number(req.query.income || 0);
-      const province = String(req.query.province || 'Punjab');
-      const discipline = String(req.query.discipline || '').trim();
+      const cgpaValue = req.query.cgpa;
+      const incomeValue = req.query.income;
+      if (typeof cgpaValue !== 'string' || typeof incomeValue !== 'string') {
+        return res.status(400).json({ message: 'CGPA and monthly income are required.' });
+      }
+
+      const cgpa = Number(cgpaValue);
+      const income = Number(incomeValue);
+      if (!Number.isFinite(cgpa) || cgpa < 0 || cgpa > 4) {
+        return res.status(400).json({ message: 'CGPA must be between 0 and 4.' });
+      }
+      if (!Number.isFinite(income) || income < 0 || income > 5000000) {
+        return res.status(400).json({ message: 'Monthly income must be between 0 and 5,000,000 PKR.' });
+      }
+
+      const provinceValue = req.query.province === undefined ? 'Punjab' : req.query.province;
+      const disciplineValue = req.query.discipline === undefined ? '' : req.query.discipline;
+      if (typeof provinceValue !== 'string' || typeof disciplineValue !== 'string' ||
+          provinceValue.trim().length > 80 || disciplineValue.trim().length > 80) {
+        return res.status(400).json({ message: 'Province and field of study must be valid text values.' });
+      }
+      const province = normalizeProvince(provinceValue);
+      const validProvinces = ['Punjab', 'Sindh', 'KPK', 'Balochistan', 'AJK', 'Gilgit-Baltistan'];
+      if (!validProvinces.includes(province)) {
+        return res.status(400).json({ message: 'Select a valid domicile province.' });
+      }
+      const discipline = disciplineValue.trim();
 
       const rows = await db.all('SELECT * FROM scholarships ORDER BY id');
       const scholarships = rows.map(normalizeScholarship);
@@ -72,11 +112,11 @@ module.exports = function createScholarshipsRouter(db) {
         const passCgpa = cgpa >= scholarship.minCGPA;
         const passIncome = income <= scholarship.maxIncomeLimit;
         const passProvince = scholarship.eligibleProvinces.includes('All Pakistan') || scholarship.eligibleProvinces.includes(province);
-        const matchesDiscipline = !discipline || scholarship.fieldOfStudy.toLowerCase().includes(discipline.toLowerCase()) || scholarship.fieldOfStudy.toLowerCase().includes('all disciplines');
+        const passDiscipline = matchesDiscipline(scholarship.fieldOfStudy, discipline);
 
-        if (passCgpa && passIncome && passProvince && matchesDiscipline) {
+        if (passCgpa && passIncome && passProvince && passDiscipline) {
           eligible.push(scholarship);
-        } else if (passCgpa && (passIncome || passProvince) && matchesDiscipline) {
+        } else if (passCgpa && (passIncome || passProvince) && passDiscipline) {
           partial.push(scholarship);
         }
       });

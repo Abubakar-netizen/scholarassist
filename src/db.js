@@ -18,6 +18,8 @@ async function initializeDatabase() {
       driver: sqlite3.Database
     });
 
+    await db.exec('PRAGMA foreign_keys = ON;');
+
     await db.exec(`
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,6 +64,16 @@ async function initializeDatabase() {
         documents_verified INTEGER DEFAULT 0,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         hash TEXT
+      );
+
+      CREATE TABLE IF NOT EXISTS application_documents (
+        id TEXT PRIMARY KEY,
+        application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+        original_name TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        file_data BLOB NOT NULL,
+        size INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
 
       CREATE TABLE IF NOT EXISTS revoked_tokens (
@@ -260,7 +272,7 @@ async function initializeDatabase() {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           'APP-2026-8812',
-          'student@university.edu.pk',
+          'Abubakar Awan',
           'student@university.edu.pk',
           'SCH-001',
           'HEC Needs-Based Scholarship 2026',
@@ -268,11 +280,19 @@ async function initializeDatabase() {
           55000,
           'Strong academic performance and need-based assessment.',
           'Under Review',
-          3,
+          0,
           sampleHash
         ]
       );
     }
+
+    await db.run(
+      `UPDATE applications
+       SET applicant_name = 'Abubakar Awan', documents_verified = 0
+       WHERE id = 'APP-2026-8812'
+         AND applicant_email = 'student@university.edu.pk'
+         AND applicant_name = 'student@university.edu.pk'`
+    );
 
     return db;
   })();

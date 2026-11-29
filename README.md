@@ -16,7 +16,7 @@ ScholarAssist is a security-oriented web application designed to connect Pakista
 
 ### 2. Interactive JavaScript Functions
 - **Dynamic Rule-Based Eligibility Engine**: Evaluates CGPA ($\ge 2.75$), Monthly Household Income limits, Domicile Province, and Discipline in real-time with instant `ELIGIBLE` / `NOT ELIGIBLE` status badges.
-- **File Upload Security Sandbox**: Accepts `.pdf`, `.png`, `.jpg` files up to 5 MB while detecting and blocking malicious script extensions (`.exe`, `.sh`, `.php`, `.js`) with dynamic security notices.
+- **Application Documents**: Accepts up to 5 PDF, PNG, or JPEG files (5 MB each), verifies their file signatures on the server, and stores them privately with the application for authorized student/officer downloads.
 - **Show/Hide Password & Entropy Meter**: Toggles visibility and measures password complexity against policy rules.
 - **Credential-Based Role Login**: Valid backend credentials trigger an authentication request, receive a JWT, and unlock the correct *Student / Applicant* or *Scholarship Review Officer* dashboard.
 - **Restricted Review Action**: Only the Scholarship Review Officer can change an application's status; unauthorized calls display an Access Denied message and are rejected by the backend.
@@ -45,7 +45,7 @@ ScholarAssist is a security-oriented web application designed to connect Pakista
 | **Authentication & Password Security** | Backend authentication verifies credentials, stores hashes, issues JWTs, and rejects missing or invalid tokens. |
 | **Least Privilege Access Control** | Separate Student and Scholarship Review Officer dashboards; status updates require the Officer role. |
 | **Data Minimization & Confidentiality** | CNIC is displayed in full only in the student's own dashboard and masked in the officer queue. |
-| **Malware & Upload Security Sandbox** | Client-side extension whitelist (`.pdf`, `.png`, `.jpg`) and hazardous extension blocking (`.exe`, `.php`). |
+| **Document Upload Security** | Client and server extension checks, server-side file-signature validation, private SQLite BLOB storage, and role-checked downloads. These checks are not malware scanning. |
 | **Accountability & Non-Repudiation** | Timestamped application and security events include actor and role context. |
 | **STRIDE Threat Modeling** | Built-in mitigation matrix covering Spoofing, Tampering, Repudiation, Info Disclosure, DoS, and Elevation of Privilege. |
 
@@ -54,7 +54,7 @@ ScholarAssist is a security-oriented web application designed to connect Pakista
 ## 🚀 How to Run Locally
 
 ### Backend-enabled version (Activity 6)
-1. Open your terminal in the project directory `d:\sch`.
+1. Open your terminal in the project directory.
 2. Install dependencies:
    ```bash
    npm install
@@ -64,9 +64,15 @@ ScholarAssist is a security-oriented web application designed to connect Pakista
    npm start
    ```
 4. Open `http://localhost:3000` in your web browser.
+   The local Node server automatically connects the frontend to its API.
+
+Run the integration and security checks while the server is running:
+   ```bash
+   npm test
+   ```
 
 ### Frontend-only static preview
-1. Open your terminal in the project directory `d:\sch`.
+1. Open your terminal in the project directory.
 2. Start any standard web server:
    ```bash
    # Option A: Python HTTP Server
@@ -79,6 +85,9 @@ ScholarAssist is a security-oriented web application designed to connect Pakista
 
 ### Activity 6 backend features
 - Express API with SQLite persistence for scholarships and applications.
+- Application documents are stored as private SQLite BLOBs; only the owning student and scholarship officers can download them.
+- Up to 5 documents per application, 5 MB per file. The server verifies PDF/PNG/JPEG signatures; this is not malware scanning.
+- Database backups include application attachments because they are stored in the SQLite database.
 - Secure backend login and JWT-based authentication.
 - Role-based access control for student and officer flows.
 - Independent module design for each member: scholarship application management and scholarship catalog / eligibility.
@@ -112,7 +121,7 @@ The `Deploy ScholarAssist to GitHub Pages` workflow publishes the repository on 
 
 `https://Abubakar-netizen.github.io/scholarassist/`
 
-GitHub Pages serves static files only. Scholarship browsing uses the bundled catalog, but sign-in, registration, application storage, and officer review require the Node API to be deployed separately. Set `window.SCHOLARASSIST_API_BASE` in `js/config.js` to the HTTPS API origin (for example, `https://your-service.example.com`) and configure that server's CORS allowlist for the Pages origin before relying on those features.
+GitHub Pages serves static files only. Scholarship browsing uses the bundled catalog, but sign-in, registration, application storage, and officer review require the Node API to be deployed separately. Set `window.SCHOLARASSIST_API_BASE` in `js/config.js` to the HTTPS API origin (for example, `https://your-service.example.com`) and configure that server's CORS allowlist for the Pages origin before relying on those features. For local development, the frontend automatically uses the API when served from `http://localhost:3000` or `http://127.0.0.1:3000`.
 
 ### Option 2: Vercel (1-Click Hosting)
 1. Install Vercel CLI or import repository at [vercel.com](https://vercel.com).
@@ -120,5 +129,5 @@ GitHub Pages serves static files only. Scholarship browsing uses the bundled cat
 3. Your public live URL will be generated instantly (e.g. `https://scholarassist.vercel.app`).
 
 ### Option 3: Netlify
-1. Drag and drop the `d:\sch` folder directly into [app.netlify.com/drop](https://app.netlify.com/drop) or connect via GitHub repository.
+1. Drag and drop the project folder directly into [app.netlify.com/drop](https://app.netlify.com/drop) or connect via GitHub repository.
 2. Receive your instant public live link.

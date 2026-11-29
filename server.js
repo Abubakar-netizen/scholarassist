@@ -219,13 +219,18 @@ async function startServer() {
     });
   });
 
-  app.use(express.static(path.join(__dirname)));
+  app.use('/css', express.static(path.join(__dirname, 'css'), { dotfiles: 'deny', index: false }));
+  app.use('/js', express.static(path.join(__dirname, 'js'), { dotfiles: 'deny', index: false }));
 
-  app.get('*', (req, res, next) => {
+  app.get(['/', '/index.html'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+  });
+
+  app.use((req, res) => {
     if (req.path.startsWith('/api/')) {
-      return next();
+      return res.status(404).json({ message: 'API endpoint not found.' });
     }
-    return res.sendFile(path.join(__dirname, 'index.html'));
+    return res.status(404).json({ message: 'Not found.' });
   });
 
   app.use((error, req, res, next) => {

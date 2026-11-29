@@ -19,7 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
         scholarshipTitle: "HEC Needs-Based Scholarship 2026",
         appliedDate: "2026-09-28",
         status: "Under Review",
-        documentsVerified: 3,
+        documentsVerified: 0,
+        documents: [],
         applicantEmail: 'student@university.edu.pk',
         applicantName: 'Abubakar Awan',
         applicantCnic: '35202-1234567-1',
@@ -39,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginNavButton = document.getElementById('login-nav-btn');
   const studentDashboard = document.getElementById('student-dashboard');
   const officerDashboard = document.getElementById('officer-dashboard');
+  const myApplicationsButton = document.getElementById('my-applications-tab');
   const studentNameDisplay = document.getElementById('student-name-display');
   const studentEmailDisplay = document.getElementById('student-email-display');
   const studentCnicDisplay = document.getElementById('student-cnic-display');
@@ -66,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const moduleTabs = document.querySelectorAll('.module-tab');
   const activityModulePanels = document.querySelectorAll('.activity-module-panel');
   const activityAppForm = document.getElementById('activity3-application-form');
+  const activityApplicantNameInput = document.getElementById('activity3-student-name');
   const activityAppFeedback = document.getElementById('module-application-feedback');
   const activitySubmissionsList = document.getElementById('activity3-submissions-list');
   const activityTrackerForm = document.getElementById('activity3-tracker-form');
@@ -116,6 +119,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  if (eligMatchList) {
+    eligMatchList.addEventListener('click', event => {
+      const button = event.target.closest('[data-open-application]');
+      if (button) window.openApplicationModal(button.dataset.openApplication);
+    });
+  }
+
   function authorizeRole(requiredRole, action) {
     if (state.user && state.user.role === requiredRole) return true;
 
@@ -145,6 +155,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const viewId = btn.getAttribute('data-target-view');
       navigateTo(viewId);
     });
+
+    if (myApplicationsButton) {
+      myApplicationsButton.addEventListener('click', () => {
+        document.getElementById('my-apps-section').scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+
+    document.querySelectorAll('[data-close-modal]').forEach(button => {
+      button.addEventListener('click', () => window.closeModal(button.dataset.closeModal));
+    });
   });
 
   /* ==========================================================================
@@ -168,6 +188,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (studentNameDisplay) studentNameDisplay.textContent = isStudent ? state.user.name : '';
     if (studentEmailDisplay) studentEmailDisplay.textContent = isStudent ? state.user.email : '';
     if (studentCnicDisplay) studentCnicDisplay.textContent = isStudent ? state.user.cnic : '';
+    if (activityApplicantNameInput) {
+      activityApplicantNameInput.value = isStudent ? state.user.name : '';
+    }
     const portalTitle = document.getElementById('portal-dashboard-title');
     if (portalTitle) portalTitle.textContent = isStudent ? 'Student Dashboard' : 'Scholarship Catalog';
     const portalDescription = document.getElementById('portal-dashboard-description');
@@ -188,7 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (applicationPanel) applicationPanel.hidden = !isStudent;
     if (trackerPanel) trackerPanel.classList.toggle('active', !isStudent);
     if (trackerTab) trackerTab.classList.toggle('active', !isStudent);
-    const myApplicationsButton = document.getElementById('my-applications-tab');
     if (myApplicationsButton) myApplicationsButton.hidden = !isStudent;
     const myApplicationsSection = document.getElementById('my-apps-section');
     if (myApplicationsSection) myApplicationsSection.hidden = !isStudent;
@@ -209,6 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.user = null;
       state.currentRole = 'GUEST';
       state.uploadedDocuments = [];
+      renderUploadedDocuments();
       state.activity3Submissions = [];
       state.myApplications = [];
       if (applicationModal) applicationModal.classList.remove('active');
@@ -280,10 +303,22 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="record-meta">Note: ${SecurityModule.sanitizeHTML(item.note || 'No extra note provided')}</div>
         </div>
         <div>
-          <span class="status-pill ${item.status === 'Eligible' ? 'eligible' : 'pending'}">${item.status}</span>
+          <span class="status-pill ${item.status === 'Eligible' ? 'eligible' : 'pending'}">${SecurityModule.sanitizeHTML(item.status)}</span>
         </div>
       </div>
     `).join('');
+  }
+
+  if (scholarshipContainer) {
+    scholarshipContainer.addEventListener('click', event => {
+      const target = event.target.closest('[data-open-application], [data-check-eligibility]');
+      if (!target) return;
+      if (target.dataset.openApplication) {
+        window.openApplicationModal(target.dataset.openApplication);
+      } else {
+        window.evaluateScholarshipEligibility(target.dataset.checkEligibility);
+      }
+    });
   }
 
   function renderActivityTracker() {
@@ -324,10 +359,10 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="record-card">
         <div>
           <h4>${SecurityModule.sanitizeHTML(item.title)}</h4>
-          <div class="record-meta">Type: ${SecurityModule.sanitizeHTML(item.category)} • Amount: ${item.amount} • Deadline: ${item.deadline}</div>
+          <div class="record-meta">Type: ${SecurityModule.sanitizeHTML(item.category)} • Amount: ${SecurityModule.sanitizeHTML(item.amount)} • Deadline: ${SecurityModule.sanitizeHTML(item.deadline)}</div>
         </div>
         <div>
-          <span class="status-pill ${item.category === 'Need-Based' ? 'pending' : 'eligible'}">${item.category}</span>
+          <span class="status-pill ${item.category === 'Need-Based' ? 'pending' : 'eligible'}">${SecurityModule.sanitizeHTML(item.category)}</span>
         </div>
       </div>
     `).join('');
@@ -592,7 +627,7 @@ document.addEventListener('DOMContentLoaded', () => {
     scholarshipContainer.innerHTML = items.map(sch => `
       <div class="scholarship-card">
         <div>
-          <span class="scholarship-tag">${sch.category}</span>
+          <span class="scholarship-tag">${SecurityModule.sanitizeHTML(sch.category)}</span>
           <h3 class="scholarship-title">${SecurityModule.sanitizeHTML(sch.title)}</h3>
           <div class="scholarship-org">
             <i class="fa-solid fa-building-columns"></i> ${SecurityModule.sanitizeHTML(sch.organization)}
@@ -602,11 +637,11 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="criteria-list">
             <div class="criteria-item">
               <span class="criteria-label">Degree Level:</span>
-              <span class="criteria-val">${sch.degreeLevel}</span>
+              <span class="criteria-val">${SecurityModule.sanitizeHTML(sch.degreeLevel)}</span>
             </div>
             <div class="criteria-item">
               <span class="criteria-label">Min CGPA:</span>
-              <span class="criteria-val">${sch.minCGPA}</span>
+              <span class="criteria-val">${SecurityModule.sanitizeHTML(sch.minCGPA)}</span>
             </div>
             <div class="criteria-item">
               <span class="criteria-label">Max Household Income:</span>
@@ -614,20 +649,20 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="criteria-item">
               <span class="criteria-label">Grant Amount:</span>
-              <span class="criteria-val" style="color: var(--secondary);">${sch.amount}</span>
+              <span class="criteria-val" style="color: var(--secondary);">${SecurityModule.sanitizeHTML(sch.amount)}</span>
             </div>
             <div class="criteria-item">
               <span class="criteria-label">Application Deadline:</span>
-              <span class="criteria-val" style="color: var(--warning);">${sch.deadline}</span>
+              <span class="criteria-val" style="color: var(--warning);">${SecurityModule.sanitizeHTML(sch.deadline)}</span>
             </div>
           </div>
         </div>
 
         <div style="display: flex; gap: 0.75rem; margin-top: 1rem;">
-          <button class="btn btn-primary btn-sm" style="flex: 1;" onclick="openApplicationModal('${sch.id}')">
+          <button class="btn btn-primary btn-sm" style="flex: 1;" data-open-application="${SecurityModule.sanitizeHTML(sch.id)}">
             <i class="fa-solid fa-paper-plane"></i> Apply Now
           </button>
-          <button class="btn btn-secondary btn-sm" onclick="evaluateScholarshipEligibility('${sch.id}')" title="Check Rules">
+          <button class="btn btn-secondary btn-sm" data-check-eligibility="${SecurityModule.sanitizeHTML(sch.id)}" title="Check Rules">
             <i class="fa-solid fa-calculator"></i> Check Rules
           </button>
         </div>
@@ -669,9 +704,32 @@ document.addEventListener('DOMContentLoaded', () => {
   function evaluateEligibilityEngine() {
     if (!inputEligCgpa || !inputEligIncome) return;
 
-    const cgpa = parseFloat(inputEligCgpa.value) || 0;
-    const income = parseInt(inputEligIncome.value, 10) || 0;
+    const cgpa = Number(inputEligCgpa.value);
+    const income = Number(inputEligIncome.value);
     const province = inputEligProvince ? inputEligProvince.value : 'Punjab';
+    const discipline = inputEligDiscipline ? inputEligDiscipline.value : '';
+
+    if (!inputEligCgpa.value || !inputEligIncome.value ||
+        !Number.isFinite(cgpa) || cgpa < 0 || cgpa > 4 ||
+        !Number.isFinite(income) || income < 0 || income > 5000000) {
+      eligOutputBadge.className = 'status-badge-lg partial';
+      eligOutputBadge.textContent = 'PROFILE INFORMATION REQUIRED';
+      eligOutputDesc.textContent = 'Enter a valid CGPA (0-4) and monthly household income to evaluate eligibility.';
+      if (eligMatchList) {
+        eligMatchList.innerHTML = '<p style="font-size:0.85rem; color:var(--text-dim);">Complete your profile information to see matching scholarships.</p>';
+      }
+      return;
+    }
+
+    const matchesDiscipline = scholarship => {
+      const field = String(scholarship.fieldOfStudy || '').toLowerCase();
+      const selected = discipline.toLowerCase();
+      if (!selected || field.includes('all disciplines') || field.includes(selected)) return true;
+      if (field.includes('stem') && ['computer science', 'engineering', 'medicine'].includes(selected)) return true;
+      if (field.includes('social sciences') && selected === 'business') return true;
+      if (selected === 'computer science' && /\b(ai|it)\b/.test(field)) return true;
+      return false;
+    };
 
     let eligibleList = [];
     let partialList = [];
@@ -680,10 +738,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const passCgpa = cgpa >= sch.minCGPA;
       const passIncome = income <= sch.maxIncomeLimit;
       const passProvince = sch.eligibleProvinces.includes('All Pakistan') || sch.eligibleProvinces.includes(province);
+      const passDiscipline = matchesDiscipline(sch);
 
-      if (passCgpa && passIncome && passProvince) {
+      if (passCgpa && passIncome && passProvince && passDiscipline) {
         eligibleList.push(sch);
-      } else if (passCgpa && (passIncome || passProvince)) {
+      } else if (passCgpa && (passIncome || passProvince) && passDiscipline) {
         partialList.push(sch);
       }
     });
@@ -691,11 +750,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (eligibleList.length > 0) {
       eligOutputBadge.className = 'status-badge-lg eligible';
       eligOutputBadge.innerHTML = `<i class="fa-solid fa-circle-check"></i> ELIGIBLE FOR ${eligibleList.length} SCHOLARSHIPS`;
-      eligOutputDesc.textContent = `Your CGPA (${cgpa}) and Monthly Income (PKR ${income.toLocaleString()}) satisfy all system criteria rules!`;
+      eligOutputDesc.textContent = `Your CGPA, monthly income, domicile, and field of study satisfy all criteria for these scholarships.`;
     } else if (partialList.length > 0) {
       eligOutputBadge.className = 'status-badge-lg partial';
       eligOutputBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> POTENTIALLY ELIGIBLE (${partialList.length})`;
-      eligOutputDesc.textContent = `You meet academic standards but exceed income thresholds for primary need grants.`;
+      eligOutputDesc.textContent = 'You meet some criteria. Review each scholarship’s requirements before applying.';
     } else {
       eligOutputBadge.className = 'status-badge-lg ineligible';
       eligOutputBadge.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> NOT CURRENTLY ELIGIBLE`;
@@ -706,8 +765,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (eligMatchList) {
       eligMatchList.innerHTML = eligibleList.map(item => `
         <div style="padding: 0.6rem 0.85rem; background: rgba(16, 185, 129, 0.1); border-left: 3px solid var(--accent); border-radius: 4px; font-size: 0.85rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
-          <span><strong>${SecurityModule.sanitizeHTML(item.title)}</strong> (${item.amount})</span>
-          <button class="btn btn-accent btn-sm" onclick="openApplicationModal('${item.id}')">Apply</button>
+          <span><strong>${SecurityModule.sanitizeHTML(item.title)}</strong> (${SecurityModule.sanitizeHTML(item.amount)})</span>
+          <button class="btn btn-accent btn-sm" data-open-application="${SecurityModule.sanitizeHTML(item.id)}">Apply</button>
         </div>
       `).join('') || '<p style="font-size:0.85rem; color:var(--text-dim);">No 100% matches found based on current rules.</p>';
     }
@@ -725,6 +784,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (inputEligCgpa) inputEligCgpa.addEventListener('input', evaluateEligibilityEngine);
   if (inputEligIncome) inputEligIncome.addEventListener('input', evaluateEligibilityEngine);
   if (inputEligProvince) inputEligProvince.addEventListener('change', evaluateEligibilityEngine);
+  if (inputEligDiscipline) inputEligDiscipline.addEventListener('change', evaluateEligibilityEngine);
 
   window.evaluateScholarshipEligibility = function(schId) {
     if (!authorizeRole('STUDENT', 'Eligibility evaluation')) return;
@@ -913,6 +973,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('file-upload-input');
   const fileListContainer = document.getElementById('uploaded-files-container');
 
+  if (fileListContainer) {
+    fileListContainer.addEventListener('click', event => {
+      const button = event.target.closest('[data-remove-document]');
+      if (button) window.removeDocument(button.dataset.removeDocument);
+    });
+  }
+
   if (dropZone && fileInput) {
     dropZone.addEventListener('click', () => fileInput.click());
 
@@ -928,20 +995,21 @@ document.addEventListener('DOMContentLoaded', () => {
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropZone.classList.remove('dragover');
-      if (e.dataTransfer.files.length > 0) {
-        handleFileSelection(e.dataTransfer.files[0]);
-      }
+      Array.from(e.dataTransfer.files).forEach(handleFileSelection);
     });
 
     fileInput.addEventListener('change', (e) => {
-      if (e.target.files.length > 0) {
-        handleFileSelection(e.target.files[0]);
-      }
+      Array.from(e.target.files).forEach(handleFileSelection);
     });
   }
 
   function handleFileSelection(file) {
     if (!authorizeRole('STUDENT', 'Document upload')) {
+      if (fileInput) fileInput.value = '';
+      return;
+    }
+    if (state.uploadedDocuments.length >= 5) {
+      showToast('A maximum of 5 documents may be attached to one application.', 'warning');
       if (fileInput) fileInput.value = '';
       return;
     }
@@ -957,18 +1025,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const docObj = {
-      id: `DOC-${Date.now()}`,
+      id: `DOC-${crypto.randomUUID()}`,
       name: file.name,
       size: result.sizeFormatted,
       type: file.type || 'application/pdf',
       status: 'CLIENT_CHECKED',
-      uploadTime: new Date().toLocaleTimeString()
+      uploadTime: new Date().toLocaleTimeString(),
+      file
     };
 
     state.uploadedDocuments.push(docObj);
     renderUploadedDocuments();
     if (fileInput) fileInput.value = '';
-    showToast(`Document '${file.name}' passed the security checks.`, 'success');
+    showToast(`Document '${file.name}' passed the local file checks and is ready to submit.`, 'success');
 
     SecurityModule.logEvent({
       actor: state.user ? state.user.email : 'guest_visitor',
@@ -997,8 +1066,8 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 0.5rem;">
-          <span class="file-security-tag"><i class="fa-solid fa-shield-check"></i> Validated</span>
-          <button class="btn btn-danger btn-sm" onclick="removeDocument('${doc.id}')"><i class="fa-solid fa-trash"></i></button>
+          <span class="file-security-tag"><i class="fa-solid fa-shield-check"></i> Ready to submit</span>
+          <button class="btn btn-danger btn-sm" data-remove-document="${SecurityModule.sanitizeHTML(doc.id)}"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>
     `).join('');
@@ -1053,7 +1122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     submitAppBtn.addEventListener('click', async () => {
       if (!authorizeRole('STUDENT', 'Application submission')) return;
       if (state.uploadedDocuments.length === 0) {
-        showToast('Security Rule: Please attach at least 1 verified document (CNIC or Transcript) before submitting.', 'warning');
+        showToast('Please attach at least 1 required document before submitting.', 'warning');
         return;
       }
       if (!activeApplyingScholarship) {
@@ -1063,18 +1132,18 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const cgpa = Number(state.user.cgpa || 0);
         const income = Number(state.user.income || 0);
+        const formData = new FormData();
+        formData.append('scholarshipId', activeApplyingScholarship.id);
+        formData.append('cgpa', String(cgpa));
+        formData.append('income', String(income));
+        formData.append('note', 'Application submitted through the scholarship portal.');
+        state.uploadedDocuments.forEach(document => formData.append('documents', document.file, document.name));
         const payload = await apiRequest('/api/applications', {
           method: 'POST',
-          body: JSON.stringify({
-            applicantName: state.user.name,
-            scholarshipTitle: activeApplyingScholarship.title,
-            scholarshipId: activeApplyingScholarship.id,
-            cgpa,
-            income,
-            note: 'Application submitted through the scholarship portal.',
-            documentsVerified: state.uploadedDocuments.length
-          })
+          body: formData
         });
+        state.uploadedDocuments = [];
+        renderUploadedDocuments();
         await loadUserDashboardData('STUDENT');
         closeModal('application-modal');
         showToast(`Application ${payload.id} submitted successfully!`, 'success');
@@ -1082,7 +1151,7 @@ document.addEventListener('DOMContentLoaded', () => {
           actor: state.user.email,
           role: state.currentRole,
           action: 'APPLICATION_SUBMIT_SUCCESS',
-          details: `Submitted application ${payload.id} with ${state.uploadedDocuments.length} document attachments.`,
+          details: `Submitted application ${payload.id} with ${payload.documents.length} document attachments.`,
           type: 'SUCCESS'
         });
       } catch (error) {
@@ -1090,6 +1159,58 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  function renderApplicationDocuments(application) {
+    const documents = Array.isArray(application.documents) ? application.documents : [];
+    if (documents.length === 0) return '<p class="application-documents">No documents attached.</p>';
+    return `
+      <div class="application-documents">
+        <strong>Attached documents (${documents.length})</strong>
+        ${documents.map(doc => `
+          <button class="btn btn-secondary btn-sm"
+                  data-download-document="${SecurityModule.sanitizeHTML(doc.id)}"
+                  data-application-id="${SecurityModule.sanitizeHTML(application.id)}"
+                  data-document-name="${SecurityModule.sanitizeHTML(doc.name)}">
+            <i class="fa-solid fa-download"></i> ${SecurityModule.sanitizeHTML(doc.name)}
+          </button>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  async function downloadApplicationDocument(applicationId, documentId, fileName) {
+    const token = sessionStorage.getItem('scholarassist_token');
+    if (!apiBaseUrl || !token) throw new Error('Sign in before downloading application documents.');
+    const response = await fetch(
+      `${apiBaseUrl}/api/applications/${encodeURIComponent(applicationId)}/documents/${encodeURIComponent(documentId)}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!response.ok) {
+      const message = await response.text();
+      let payload;
+      try { payload = message ? JSON.parse(message) : null; } catch { payload = null; }
+      throw new Error(payload?.message || 'Unable to download this document.');
+    }
+
+    const objectUrl = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-download-document]');
+    if (!button) return;
+    downloadApplicationDocument(
+      button.dataset.applicationId,
+      button.dataset.downloadDocument,
+      button.dataset.documentName
+    ).catch(error => showToast(error.message || 'Unable to download this document.', 'danger'));
+  });
 
   function renderMyApplications() {
     const container = document.getElementById('my-applications-list');
@@ -1112,6 +1233,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <span class="status-badge-lg ${app.status === 'Approved' ? 'eligible' : app.status === 'Rejected' ? 'ineligible' : 'partial'}" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">${SecurityModule.sanitizeHTML(app.status)}</span>
           <h4 style="margin-top: 0.5rem;">${SecurityModule.sanitizeHTML(app.scholarshipTitle)}</h4>
           <div style="font-size: 0.8rem; color: var(--text-dim);">Application Ref: ${SecurityModule.sanitizeHTML(app.id)} • Submitted: ${SecurityModule.sanitizeHTML(app.appliedDate)}</div>
+          ${renderApplicationDocuments(app)}
         </div>
         <div>
           <button class="btn btn-secondary btn-sm" data-receipt-id="${SecurityModule.sanitizeHTML(app.id)}">
@@ -1164,6 +1286,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <h3>${SecurityModule.sanitizeHTML(app.scholarshipTitle)}</h3>
           <p>Application: ${SecurityModule.sanitizeHTML(app.id)} · Applicant: ${SecurityModule.sanitizeHTML(app.applicantName)} · CNIC: ${SecurityModule.sanitizeHTML(SecurityModule.maskCNIC(app.applicantCnic))}</p>
           <p>${app.documentsVerified} document(s) · Submitted: ${SecurityModule.sanitizeHTML(app.appliedDate)}</p>
+          ${renderApplicationDocuments(app)}
         </div>
         <div class="review-actions" aria-label="Update application status">
           <button class="btn btn-secondary btn-sm" data-application-id="${SecurityModule.sanitizeHTML(app.id)}" data-next-status="Under Review">Under Review</button>
