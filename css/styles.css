@@ -4,6 +4,10 @@
    Built with Modern Vanilla CSS, Glassmorphism, Dark UI Accents & Micro-interactions
    ========================================================================== */
 
+[hidden] {
+  display: none !important;
+}
+
 :root {
   /* Primary Color Palette */
   --primary: #4f46e5;
