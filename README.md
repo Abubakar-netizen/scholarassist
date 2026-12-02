@@ -106,7 +106,7 @@ Run the integration and security checks while the server is running:
 
 ## Backend Authentication and Role Tests
 
-Use the seeded backend accounts on the Portal Entry page:
+For local development with database seeding enabled, use these accounts on the Portal Entry page:
 
 | Role | Email | Password | Dashboard functions |
 | :--- | :--- | :--- | :--- |
@@ -127,19 +127,23 @@ The backend validates these credentials and issues a JWT on success. Protected r
 
 ## 🌐 Public Deployment & Hosting Instructions
 
-### GitHub Pages
+### Railway (frontend and backend together)
 
-The `Deploy ScholarAssist to GitHub Pages` workflow publishes the repository on every push to `main`. For this repository, the site URL is:
+GitHub Pages only hosts static files; it cannot run this project's Express API or SQLite database. Deploy the repository to Railway as one Node service. Express serves the frontend and API on the same origin, so no separate frontend or CORS configuration is needed.
 
-`https://Abubakar-netizen.github.io/scholarassist/`
+1. Push the project to a GitHub repository, then in [Railway](https://railway.com) create a project with **Deploy from GitHub Repo** and select the repository. Railway detects the root `package.json` and uses `npm start`.
+2. In the service's **Variables** section, add:
+   - `NODE_ENV` = `production`
+   - `JWT_SECRET` = a long, randomly generated secret
+   - `ADMIN_EMAIL` = the officer account's email
+   - `ADMIN_PASSWORD` = a unique, strong password
+   - `ADMIN_NAME` = `ScholarAssist Administrator` (optional)
+   - `ALLOW_SEED_DATA` = `false`
+   - `DATABASE_PATH` = `/data/scholarassist.db`
+3. Add a Railway **Volume** to the service and set its mount path to `/data`. This keeps the SQLite database and uploaded documents on persistent storage. Do not set `PORT`; Railway provides it.
+4. In the service's **Settings → Networking**, generate a public domain. Open it and verify `/api/health` returns a status of `ok`.
+5. Register student accounts in the deployed app. Log in to the officer dashboard using the `ADMIN_EMAIL` and `ADMIN_PASSWORD` values. Demo credentials in this README are for local development only.
 
-GitHub Pages serves static files only. Scholarship browsing uses the bundled catalog, but sign-in, registration, application storage, and officer review require the Node API to be deployed separately. Set `window.SCHOLARASSIST_API_BASE` in `js/config.js` to the HTTPS API origin (for example, `https://your-service.example.com`) and configure that server's CORS allowlist for the Pages origin before relying on those features. For local development, the frontend automatically uses the API when served from `http://localhost:3000` or `http://127.0.0.1:3000`.
+Railway's Free plan currently includes $1/month of usage, allows a volume up to 500 MB, and sleeps services after several minutes of inactivity. Compute and volume usage count toward the included amount, so check [Railway pricing](https://railway.com/pricing) before deploying. The service may take time to wake after inactivity. This academic project handles sensitive student information; use demo data only.
 
-### Option 2: Vercel (1-Click Hosting)
-1. Install Vercel CLI or import repository at [vercel.com](https://vercel.com).
-2. Run `npx vercel` in the project root.
-3. Your public live URL will be generated instantly (e.g. `https://scholarassist.vercel.app`).
-
-### Option 3: Netlify
-1. Drag and drop the project folder directly into [app.netlify.com/drop](https://app.netlify.com/drop) or connect via GitHub repository.
-2. Receive your instant public live link.
+The included `render.yaml` is an alternative Render deployment configuration; Render Free does not preserve the local SQLite database when its service sleeps or restarts. GitHub Pages may remain enabled as a static preview, but its URL will not have backend features.

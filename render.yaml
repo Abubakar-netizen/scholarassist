@@ -2,22 +2,16 @@ services:
   - type: web
     name: scholarassist
     runtime: node
-    plan: starter
+    plan: free
     region: oregon
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
-    disk:
-      name: scholarassist-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: JWT_SECRET
         generateValue: true
-      - key: DATABASE_PATH
-        value: /var/data/scholarassist.db
       - key: ALLOW_SEED_DATA
         value: false
       - key: ADMIN_NAME
